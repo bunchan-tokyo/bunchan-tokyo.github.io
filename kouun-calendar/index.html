@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幸運カレンダー｜暦の案内人 こよみ</title>
+<meta name="description" content="吉日・六曜・季節の行事をまとめた、スマホに取り込める無料カレンダー。毎日の小さなラッキーアクションと一緒に届きます。">
+<style>
+:root{
+--bg:#fdfaf3; --card:#ffffff; --ink:#3a3428; --sub:#7a7263;
+--accent:#b8860b; --accent-soft:#f6ead0; --line:#e7ddc8;
+--warn-bg:#fdf3e3; --warn-line:#e8c98a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--ink);
+font-family:"Hiragino Mincho ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+line-height:1.8; padding:24px 16px 64px;}
+.wrap{max-width:640px; margin:0 auto;}
+header{text-align:center; padding:32px 0 8px;}
+header.moon{font-size:40px;}
+h1{font-size:28px; letter-spacing:.12em; margin:8px 0 4px;}
+header p{color:var(--sub); font-size:14px;}
+section{background:var(--card); border:1px solid var(--line); border-radius:14px;
+padding:20px 22px; margin-top:20px;}
+h2{font-size:18px; margin-bottom:10px; letter-spacing:.06em;}
+h3{font-size:16px; margin:18px 0 6px; letter-spacing:.04em;}
+h3:first-of-type{margin-top:6px;}
+p, li{font-size:15px;}
+ul{padding-left:1.2em;}
+.dl{display:block; text-align:center; background:var(--accent); color:#fff;
+text-decoration:none; border-radius:10px; padding:14px 16px; margin-top:12px;
+font-size:16px; letter-spacing:.05em;}
+.dl small{display:block; font-size:12px; opacity:.85;}
+.dl.done{background:var(--accent-soft); color:var(--ink); border:1px solid var(--line);}
+.note{color:var(--sub); font-size:13px; margin-top:10px;}
+ol{padding-left:1.4em;}
+ol li{margin-bottom:8px;}
+ol li strong{color:var(--ink);}
+.caution{background:var(--warn-bg); border:1px solid var(--warn-line);
+border-radius:10px; padding:12px 16px; margin:12px 0; font-size:14px;}
+.caution p{font-size:14px;}
+figure.shot{margin:12px 0;}
+figure.shot img{width:100%; max-width:320px; display:block; margin:0 auto; border:1px solid var(--line); border-radius:10px;}
+.shot-ph{border:2px dashed var(--line); border-radius:10px; background:var(--bg);
+color:var(--sub); text-align:center; padding:28px 12px; font-size:13px;
+aspect-ratio:16/10; display:flex; align-items:center; justify-content:center;}
+figure.shot figcaption{color:var(--sub); font-size:12px; margin-top:6px; text-align:center;}
+.osnav{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px;}
+.osnav a{flex:1; min-width:140px; text-align:center; border:1px solid var(--line);
+border-radius:10px; padding:10px 6px; text-decoration:none; color:var(--ink);
+background:var(--accent-soft); font-size:14px;}
+.next{border-style:dashed; text-align:center; color:var(--sub);}
+footer{margin-top:28px; text-align:center; color:var(--sub); font-size:13px;}
+footer a{color:var(--accent);}
+.disclaimer{margin-top:20px; font-size:12px; color:var(--sub);
+border-top:1px solid var(--line); padding-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="moon">🌙</div>
+<h1>幸運カレンダー</h1>
+<p>暦の案内人「こよみ」がお届けする、スマホに取り込める小さな暦</p>
+</header>
+
+<section>
+<h2>🍀 幸運カレンダーとは</h2>
+<p>一粒万倍日や天赦日などの吉日、六曜、季節の行事、月の満ち欠けを、1日1つのイベントにまとめたカレンダーです。いつものスマホのカレンダーに取り込むだけで、毎朝その日の暦と「今日のラッキーアクション」がひとつ届きます。</p>
+<ul>
+<li>吉日が重なる日は「✨超開運日」としてお知らせします</li>
+<li>静かに過ごしたい日も、穏やかな言葉でそっとお伝えします</li>
+<li>ラッキーアクションは、どれも5分ほどでできる小さなことばかりです</li>
+</ul>
+</section>
+
+<section>
+<h2>📥 ダウンロード（無料）</h2>
+<a class="dl done" href="./2027-01-kouun-v2.ics" download>2027年1月分をダウンロード<small>全31日・✨超開運日は7日</small></a>
+<a class="dl done" href="./2027-02-kouun-v2.ics" download>2027年2月分をダウンロード<small>全28日・天赦日（2/28）入り</small></a>
+<p class="note">ファイル形式は.ics（カレンダー標準形式）です。取り込みは3分ほどで終わります。お使いの機種に合わせて、下の手順をご覧ください。</p>
+<div class="osnav">
+<a href="#iphone">📱 iPhone の方</a>
+<a href="#android">🤖 Android の方</a>
+<a href="#pc">💻 パソコンから入れる方</a>
+</div>
+</section>
+
+<section>
+<h2>📱 取り込み手順</h2>
+<p>手順は「ダウンロード → 開く → 追加先の確認 → 表示の確認」の4つだけです。特に大事なのは<strong>3つ目の「追加先カレンダー」の確認</strong>です。追加先を間違えると、取り込めたのに画面に表示されなかったり、朝のお知らせに気づけなかったりします。最後の「表示の確認」まで済ませてください。</p>
+
+<h3 id="iphone">📱 iPhone（iOSカレンダー）</h3>
+<ol>
+<li><strong>ダウンロード：</strong>上の「2027年○月分をダウンロード」をタップし、確認が出たら「ダウンロード」を押します。</li>
+<li><strong>開く：</strong>「ファイル」アプリを開き、「ダウンロード」フォルダにある <em>2027-0○-kouun-v2.ics</em> をタップします（Safariの右下のダウンロード一覧から開いても同じです）。</li>
+<li><strong>追加：</strong>イベントの一覧が表示されたら「すべて追加」をタップします。<br>※ 一覧だけが表示されて「すべて追加」が出ないときは、開き方がプレビューになっています。その場合は、Safariでこのページを開き直し、手順1のダウンロードからやり直してください（LINEやチャットアプリの中で開いた場合に出やすい症状です）。</li>
+<li><strong>追加先の確認：</strong>追加先のカレンダーを選ぶ画面では、<strong>普段いちばんよく見るカレンダー</strong>（例：iCloudの「カレンダー」）を選んでください。</li>
+<li><strong>表示の確認：</strong>「カレンダー」アプリを開き、取り込んだ月を表示して、吉日イベントが見えていれば完了です。</li>
+</ol>
+<figure class="shot">
+<img src="./images/iphone-ics-preview.jpg" alt="iPhoneで.icsファイルを開いたときのイベント一覧画面">
+<figcaption>.ics ファイルを開くと、その月に入っている吉日イベントの一覧が表示されます</figcaption>
+</figure>
+<div class="caution">
+<p>⚠️ <strong>入れたのに表示されないとき：</strong>「カレンダー」アプリ下部の「カレンダー」一覧で、追加先カレンダーの左の丸が塗りつぶし（表示ON）になっているか確認してください。表示がOFFだと、取り込めていても見えません。</p>
+</div>
+
+<h3 id="android">🤖 Android（Googleカレンダー）</h3>
+<p>Androidの方は、パソコンからGoogleカレンダーへ取り込む方法がいちばん確実です（Google公式のインポート手順に沿った方法です）。パソコンで入れた内容は、同じGoogleアカウントのカレンダーに反映され、スマホにも自動で届きます。</p>
+<p style="margin-top:10px;"><strong>手順：パソコンから入れる</strong></p>
+<ol>
+<li><strong>ダウンロード：</strong>パソコンでこのページを開き、「2027年○月分をダウンロード」からファイルを保存します（スマホで保存したファイルをパソコンに送っても同じです）。</li>
+<li><strong>開く：</strong>パソコンで Googleカレンダー（calendar.google.com）を開き、右上の歯車マーク →「設定」を選びます。</li>
+<li><strong>追加：</strong>左側の「インポートとエクスポート」→「インポート」で、保存した.ics ファイルを選びます。このとき<strong>「カレンダーに追加」の欄で、スマホと同じGoogleアカウントの、普段使うカレンダーを選んでください</strong>。最後に「インポート」を押します。</li>
+<li><strong>表示の確認：</strong>スマホのGoogleカレンダーアプリを開くと、自動で反映されています（少し時間がかかる場合があります）。取り込んだ月を表示して、吉日イベントが見えていれば完了です。</li>
+</ol>
+<p class="note">※ スマホだけで入れる方法について：機種によっては、ダウンロードした <em>2027-0○-kouun-v2.ics</em> をタップすると「カレンダーに追加」の画面が出て、そのまま取り込める場合があります。ただし画面が出ない機種も多く、その場合は使えません。確実なのは上のパソコン経由の手順です。</p>
+<div class="caution">
+<p>⚠️ <strong>追加先を間違えると起きること：</strong>別のカレンダーに入れてしまうと、スマホでそのカレンダーの表示がOFFの場合に「入れたのに見えない」状態になります。また、通知はカレンダーごとに設定されるため、普段見ないカレンダーに入れると朝のお知らせに気づけません。心配な場合は、Googleカレンダーアプリの左メニューで、追加先カレンダーのチェックがONになっているか確認してください。</p>
+</div>
+
+<h3 id="pc">💻 パソコン（Googleカレンダー）</h3>
+<ol>
+<li><strong>ダウンロード：</strong>上の「2027年○月分をダウンロード」から.ics ファイルを保存します。</li>
+<li><strong>開く：</strong>Googleカレンダー（calendar.google.com）を開き、右上の歯車マーク →「設定」を選びます。</li>
+<li><strong>追加：</strong>左側の「インポートとエクスポート」→「インポート」でファイルを選択し、<strong>「カレンダーに追加」の欄で普段使うカレンダーを選んで</strong>から「インポート」を押します。</li>
+      <li><strong>表示の確認：</strong>カレンダー画面に戻り、取り込んだ月を表示して、吉日イベントが見えていれば完了です。スマホで同じGoogleアカウントを使っていれば、スマホにも自動で反映されます。</li>
+    </ol>
+    <p class="note">取り込みは無料です。不要になったら、追加したイベントをカレンダーから削除するだけで元に戻せます（月ごとにまとめて入っているので、イベントを1つずつ消す形になります）。</p>
+  </section>
+
+  <section class="next">
+    <h2>🌸 来月の予告</h2>
+    <p>2027年3月分は、2月下旬にお届け予定です。<br>啓蟄・春分など、春の行事が増える月になります。</p>
+  </section>
+
+  <section>
+    <h2>✉️ お知らせの受け取り</h2>
+    <p>新しい月のカレンダーができたら、Xでお知らせします。毎日の暦も、朝にそっと投稿しています。</p>
+    <a class="dl" href="https://x.com/kaiun_koyomi">Xで「こよみ」をフォローする<small>@kaiun_koyomi</small></a>
+  </section>
+
+  <footer>
+    <p>幸運カレンダー／暦の案内人 こよみ（<a href="https://x.com/kaiun_koyomi">@kaiun_koyomi</a>）</p>
+    <p class="disclaimer">※ このカレンダーに載せている吉日・暦注は、昔からの言い伝えに基づく伝統的な目安です。効果や結果を保証するものではありません。日々の小さな楽しみとしてお使いください。</p>
+  </footer>
+
+</div>
+</body>
+</html>

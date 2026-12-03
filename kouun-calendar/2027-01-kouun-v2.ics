@@ -1,0 +1,400 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kouun-calendar//2027-01-v2//JA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:幸運カレンダー 2027年1月 v2
+BEGIN:VEVENT
+UID:kouun-v2-20270101@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:🎍元日・天恩日（仏滅）
+DESCRIPTION:元日は一年の始まりの日。天恩日は天の恵みに
+ 感謝するのに良いとされる日です。六曜は仏滅で、静
+ かに過ごすのに向くとされる日でもあります。\n今日の
+ ラッキーアクション：今年やりたいことを1つだけメモ
+ に書き出してみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270102@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:✨超開運日：巳の日＋大安＋天恩日
+DESCRIPTION:巳の日（弁財天のご縁日で金運や芸事に良いと
+ される日）、大安（何事にも良いとされる日）、天恩
+ 日が重なる日です。\n今日のラッキーアクション：新年
+ の願いを紙に1つだけ書き出し、財布の中も一緒に整え
+ てみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270103@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:✨超開運日：月徳日＋大明日＋神吉日＋天恩日（
+ 赤口）
+DESCRIPTION:月徳日・大明日・神吉日・天恩日の吉日が重な
+ る日です。神事やお参りに良いとされる日々が重なり
+ ます。六曜は赤口で、お昼前後の時間帯が良いとされ
+ ます。\n今日のラッキーアクション：お世話になった人
+ へ、年始の挨拶メッセージを1件送ってみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270104@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:🍀天恩日・先勝
+DESCRIPTION:天恩日は天の恵みに感謝するのに良いとされる
+ 日。六曜は先勝で、午前中が良いとされます。\n今日の
+ ラッキーアクション：午前中のうちに、小さな用事を1
+ つ済ませてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270105@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:🍀大明日・神吉日／小寒（友引）
+DESCRIPTION:大明日と神吉日が重なる日。神事やお参りに良
+ いとされます。二十四節気の小寒で、「寒の入り」と
+ される頃です。六曜は友引で、人と過ごすのに良いと
+ されます。\n今日のラッキーアクション：温かい飲み物
+ を一杯ゆっくり飲んで、体を温めましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270106@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:🌿不成就日・神吉日（先負）
+DESCRIPTION:神吉日があり神事には良いとされる一方、不成
+ 就日とも重なります。大きな決断は急がず、静かに過
+ ごすのに向く日です。六曜は先負で、午後からが良い
+ とされます。\n今日のラッキーアクション：持ち物のチ
+ ェックリストを1つ作って、準備を整えましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270107@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:🌿七草（仏滅）
+DESCRIPTION:七草は人日の節句の日で、七草がゆを食べて一
+ 年の健康を願う風習があります。六曜は仏滅で、静か
+ に過ごすのに向くとされます。\n今日のラッキーアクシ
+ ョン：七草がゆや温かいおかゆを食べて、胃腸を休め
+ ましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270108@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:🌑新月・大明日・初薬師
+DESCRIPTION:新月（5時24分・日本時間）の日で、物事の始ま
+ りの節目とされます。大明日も重なります。新年最初
+ の薬師如来のご縁日「初薬師」でもあります。\n今日の
+ ラッキーアクション：今年の目標を1行だけ書いて、目
+ につく場所に置きましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270109@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:🍀一粒万倍日・神吉日（先勝）
+DESCRIPTION:一粒万倍日は小さな一粒がやがて大きく実ると
+ され、物事を始めるのに良いとされる日。神吉日も重
+ なります。※帰忌日とも重なるため、遠出の計画は控
+ えめが良いとされます。\n今日のラッキーアクション：
+ 小さな新しいことを1つだけ始めてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270110@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:🍀友引
+DESCRIPTION:六曜は友引で、人と一緒に過ごすのに良いとさ
+ れる日です。\n今日のラッキーアクション：家族や友人
+ に、短い近況メッセージを1件送ってみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270111@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:🐯寅の日・月徳日／鏡開き・成人の日（先負）
+DESCRIPTION:寅の日（旅や金運に良いとされる日）と月徳日
+ が重なります。鏡開きの日で、お供えした鏡餅を下ろ
+ して食べる風習があります（地域により日が異なる場
+ 合があります）。成人の日でもあります。六曜は先負
+ で、午後からが良いとされます。\n今日のラッキーアク
+ ション：鏡餅をぜんざいやお汁粉にして、家族で分け
+ て食べましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270112@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:🍀一粒万倍日・神吉日（仏滅）
+DESCRIPTION:一粒万倍日と神吉日が重なる日。六曜は仏滅で
+ 、静かに始めるのに向くとされます。\n今日のラッキー
+ アクション：家計メモに今月の予算を1行だけ書いてみ
+ ましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270113@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:🍀大安・大明日（不成就日と重なる）
+DESCRIPTION:大安と大明日が重なる日です。※この日は不成
+ 就日とも重なります。大切な決断は急がず、穏やかに
+ 過ごすのがおすすめです。\n今日のラッキーアクション
+ ：机の上を5分だけ片付けましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270114@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:🐍巳の日・母倉日（赤口）
+DESCRIPTION:巳の日（弁財天のご縁日）と母倉日（お祝い事
+ に良いとされる日）が重なります。六曜は赤口で、お
+ 昼前後の時間帯が良いとされます。\n今日のラッキーア
+ クション：財布の中のレシートを整理しましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270115@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:🍀母倉日・神吉日／小正月（先勝）
+DESCRIPTION:母倉日と神吉日が重なる日。小正月の日で、小
+ 豆がゆなどを食べる風習があります。※三隣亡とも重
+ なるため、建築や大きな改装ごとは急がない方が良い
+ とされます。\n今日のラッキーアクション：小豆がゆや
+ ぜんざいなど、温かいものを一品食べてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270116@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:🌓上弦・大明日（友引）
+DESCRIPTION:上弦（5時35分・日本時間）の頃です。大明日も
+ 重なります。六曜は友引で、人と過ごすのに良いとさ
+ れます。\n今日のラッキーアクション：今週できたこと
+ を1行だけ振り返りメモに書きましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270117@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:🍀神吉日／冬土用入り（先負）
+DESCRIPTION:神吉日で、神事やお参りに良いとされる日。冬
+ 土用の入りの頃で、季節の変わり目とされます。六曜
+ は先負で、午後からが良いとされます。\n今日のラッキ
+ ーアクション：温かいお風呂にゆっくり入って、早め
+ に休む準備をしましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270118@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:🌿初観音・神吉日（仏滅）
+DESCRIPTION:新年最初の観音さまのご縁日「初観音」の日。
+ 神吉日でもあります。六曜は仏滅で、静かに過ごすの
+ に向くとされます。\n今日のラッキーアクション：静か
+ な時間を10分だけとって、深呼吸してみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270119@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:🍀大安
+DESCRIPTION:大安は、何事にも良いとされる日です。\n今日
+ のラッキーアクション：感謝を1人に言葉で伝えましょ
+ う。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270120@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:🍀神吉日／大寒・二十日正月（赤口）
+DESCRIPTION:神吉日で、神事やお参りに良いとされる日。二
+ 十四節気の大寒で、寒さの本番とされる頃。二十日正
+ 月の日でもあります。六曜は赤口で、お昼前後の時間
+ 帯が良いとされます。\n今日のラッキーアクション：温
+ かい汁物を一杯食べて、体を温めましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270121@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:✨超開運日：一粒万倍日＋神吉日＋月徳日／初大
+ 師（先勝）
+DESCRIPTION:一粒万倍日・神吉日・月徳日の吉日が重なる日
+ 。新年最初の弘法大師のご縁日「初大師」でもありま
+ す。※不成就日・帰忌日とも重なるため、大きな決断
+ や遠出の計画よりも、準備や下調べに向く日として過
+ ごすのがおすすめです。\n今日のラッキーアクション：
+ 始めたいことの下調べを10分だけしてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270122@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:🌕満月・神吉日（友引）
+DESCRIPTION:満月（21時17分・日本時間）の日で、ひと区切
+ りの節目とされます。神吉日も重なります。六曜は友
+ 引です。\n今日のラッキーアクション：今月できたこと
+ を3つ書き出して、自分をねぎらいましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270123@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:🐯寅の日・大明日（先負）
+DESCRIPTION:寅の日（旅や金運に良いとされる日）と大明日
+ が重なります。六曜は先負で、午後からが良いとされ
+ ます。\n今日のラッキーアクション：外出のついでに、
+ 小さな寄り道を1つ楽しみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270124@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:🍀一粒万倍日・神吉日／初地蔵（仏滅）
+DESCRIPTION:一粒万倍日と神吉日が重なる日。新年最初の地
+ 蔵菩薩のご縁日「初地蔵」でもあります。六曜は仏滅
+ で、静かに始めるのに向くとされます。\n今日のラッキ
+ ーアクション：続けたい習慣の種まきとして、まず5分
+ だけやってみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270125@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:🍀大安・大明日／初天神
+DESCRIPTION:大安と大明日が重なる日。新年最初の天満宮の
+ ご縁日「初天神」の日で、学びごとに縁のある日とさ
+ れます。\n今日のラッキーアクション：読みかけの本を
+ 数ページだけ読み進めてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270126@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:✨超開運日：巳の日＋大明日＋神吉日＋母倉日（
+ 赤口）
+DESCRIPTION:巳の日・大明日・神吉日・母倉日の吉日が重な
+ る日です。六曜は赤口で、お昼前後の時間帯が良いと
+ されます。\n今日のラッキーアクション：財布の中と家
+ 計アプリを両方開いて、今月分を整えましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270127@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:✨超開運日：大明日＋神吉日＋母倉日（先勝）
+DESCRIPTION:大明日・神吉日・母倉日の吉日が重なる日です
+ 。※三隣亡とも重なるため、建築や大きな改装ごとは
+ 急がず、小さな片付けに向く日として過ごすのがおす
+ すめです。\n今日のラッキーアクション：部屋の一角だ
+ け、5分で片付けられる場所を整えましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270128@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:🍀大明日・神吉日／初不動（友引）
+DESCRIPTION:大明日と神吉日が重なる日。新年最初の不動明
+ 王のご縁日「初不動」でもあります。六曜は友引です
+ 。\n今日のラッキーアクション：たまっていた小さな用
+ 事を1つだけ片付けてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270129@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:🌗下弦（先負）
+DESCRIPTION:下弦（19時55分・日本時間）の頃です。神吉日
+ でもあります。※不成就日とも重なるため、大きな決
+ 断は急がず、静かに過ごすのに向く日です。六曜は先
+ 負で、午後からが良いとされます。\n今日のラッキーア
+ クション：手放したい習慣を1つだけ決めて、メモに書
+ きましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270130@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:✨超開運日：大明日＋天恩日＋神吉日（仏滅）
+DESCRIPTION:大明日・天恩日・神吉日の吉日が重なる日です
+ 。六曜は仏滅で、静かに過ごすのに向くとされます。\n
+ 今日のラッキーアクション：感謝していることを3行だ
+ けメモに書いてみましょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kouun-v2-20270131@kouun-calendar
+DTSTAMP:20261202T120000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:✨超開運日：大安＋大明日＋天恩日＋月徳日
+DESCRIPTION:大安・大明日・天恩日・月徳日の吉日が重なる
+ 、月の締めくくりの日です。\n今日のラッキーアクショ
+ ン：来月の楽しみな予定を1つ、カレンダーに入れまし
+ ょう。
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
