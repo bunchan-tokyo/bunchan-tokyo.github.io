@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>ナギ Live2D風ビューア Phase1</title>
+<style>body{font:13px sans-serif;margin:8px;display:flex;gap:16px;background:#fff}canvas{width:640px;height:640px;border:1px solid #ccc}
+#sliders label{display:flex;justify-content:space-between;width:300px;margin:2px 0}#status{color:#555;margin:6px 0}</style>
+<div><canvas id="cv"></canvas><div id="status"></div></div>
+<div><div>表情 <select id="expr"></select> モーション <select id="mot"></select></div>
+<p><label><input type="checkbox" id="manual"> 手動(スライダー優先)</label></p><div id="sliders"></div>
+<p style="max-width:300px;color:#777">cue.json を書き換えると0.5秒以内に反映（seqが変わったとき）。</p></div>
+<script src="params.js"></script><script src="viewer.js"></script>
