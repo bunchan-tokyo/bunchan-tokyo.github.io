@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse採用窓口</title>
+<style>
+  :root {
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --surface-sub: #f0f1f3;
+    --text: #18181b;
+    --text-muted: #52525b;
+    --border: #e4e4e7;
+    --accent: #27272a;
+    --accent-text: #ffffff;
+    --badge-bg: #fef3c7;
+    --badge-text: #92400e;
+    --link: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113;
+      --surface: #18181b;
+      --surface-sub: #222226;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #2e2e34;
+      --accent: #e4e4e7;
+      --accent-text: #18181b;
+      --badge-bg: #451a03;
+      --badge-text: #fcd34d;
+      --link: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  header {
+    margin-bottom: 16px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .settings-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .settings-box strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-count {
+    font-size: 0.78rem;
+    opacity: 0.85;
+  }
+  .search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card.hidden {
+    display: none;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .card-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-no {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .badge-image {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .card-title {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  .card-author-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .card-metrics {
+    font-variant-numeric: tabular-nums;
+  }
+  .card-section {
+    margin-bottom: 10px;
+  }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .section-body {
+    margin: 0;
+    font-size: 0.94rem;
+    white-space: pre-wrap;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .card-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .quote-box {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--border);
+    background: var(--surface-sub);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.86rem;
+  }
+  .quote-author {
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .quote-text {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .card-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-group {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .status-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    background: var(--surface-sub);
+  }
+  .status-opt input {
+    margin: 0;
+  }
+  .post-link {
+    color: var(--link);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .post-link:hover {
+    text-decoration: underline;
+  }
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Muse採用窓口</h1>
+    <p class="subtitle">X上のMeta「Muse」関連情報の収集・採否管理カード（登録総数: 5件）</p>
+  </header>
+
+  <section class="settings-box" aria-label="現在の設定">
+    <span><strong>対象期間:</strong> 2026-12-09 07:00 JST 〜 2026-12-10 07:00 JST</span>
+    <span><strong>閾値:</strong> いいね 50以上 / ブックマーク 20以上</span>
+    <span><strong>1日の上限:</strong> 10件</span>
+    <span><strong>最終更新:</strong> 2026-12-10T08:16:23+09:00</span>
+  </section>
+
+  <section class="controls">
+    <div class="tabs" role="tablist" aria-label="状態絞り込み">
+      <button type="button" class="tab-btn active" data-filter="all">全て <span class="tab-count" id="count-all">0</span></button>
+      <button type="button" class="tab-btn" data-filter="unread">未読 <span class="tab-count" id="count-unread">0</span></button>
+      <button type="button" class="tab-btn" data-filter="read">読了 <span class="tab-count" id="count-read">0</span></button>
+      <button type="button" class="tab-btn" data-filter="considering">検討 <span class="tab-count" id="count-considering">0</span></button>
+      <button type="button" class="tab-btn" data-filter="adopted">採用 <span class="tab-count" id="count-adopted">0</span></button>
+    </div>
+    <input type="search" id="search-input" class="search-input" placeholder="キーワードで絞り込み（タイトル・著者・内容・メリット・デメリット）" aria-label="キーワード検索">
+  </section>
+
+  <main class="cards" id="cards-list">
+    <article class="card" data-id="2130607134593503279" data-status="unread" data-search="museスキル早見表まとめ 奥山幸生｜会社に効くai活用の専門家 okuyama_ai_ 投稿ではmuseの各スキルが最初から搭載されていると説明し、音声生成・画像生成・pdf作成などの機能をどのように呼び出すかを紹介。さらに、12項目の早見表を添付している。画像は添付されており、詳細はその図で確認できる。（画像主体・要確認） ユーザーがスキルの呼び出し方を素早く理解でき、導入をスムーズにする情報が提供されている。 なし ">
+  <div class="card-top">
+    <div class="card-meta-left">
+      <span class="card-no">#5</span>
+      <span class="badge-image">画像主体・要確認</span>
+    </div>
+    <time class="card-date">2026-12-09 19:15 JST</time>
+  </div>
+  <h2 class="card-title">Museスキル早見表まとめ</h2>
+  <div class="card-author-row">
+    <span class="card-author">奥山幸生｜会社に効くAI活用の専門家 <span class="handle">@okuyama_ai_</span></span>
+    <span class="card-metrics">いいね 155 / ブックマーク 102</span>
+  </div>
+  <div class="card-section">
+    <div class="section-label">内容</div>
+    <p class="section-body">投稿ではMuseの各スキルが最初から搭載されていると説明し、音声生成・画像生成・PDF作成などの機能をどのように呼び出すかを紹介。さらに、12項目の早見表を添付している。画像は添付されており、詳細はその図で確認できる。（画像主体・要確認）</p>
+    
+  </div>
+  <div class="card-grid">
+    <div class="card-section">
+      <div class="section-label">メリット</div>
+      <p class="section-body">ユーザーがスキルの呼び出し方を素早く理解でき、導入をスムーズにする情報が提供されている。</p>
+    </div>
+    <div class="card-section">
+      <div class="section-label">デメリット</div>
+      <p class="section-body">なし</p>
+    </div>
+  </div>
+  <div class="card-footer">
+    <fieldset class="status-group" aria-label="採否ステータス">
+      <label class="status-opt"><input type="radio" name="status-2130607134593503279" value="unread" checked><span>未読</span></label><label class="status-opt"><input type="radio" name="status-2130607134593503279" value="read"><span>読了</span></label><label class="status-opt"><input type="radio" name="status-2130607134593503279" value="considering"><span>検討</span></label><label class="status-opt"><input type="radio" name="status-2130607134593503279" value="adopted"><span>採用</span></label>
+    </fieldset>
+    <a class="post-link" href="https://x.com/okuyama_ai_/status/2130607134593503279" target="_blank" rel="noopener noreferrer">元ポストを開く ↗</a>
+  </div>
+</article>
+<article class="card" data-id="2130733555269394452" data-status="unread" data-search="museがmessenger・facebookに統合でタスク管理強化 muse muse metaのパーソナルaiエージェントmuseがmessengerとfacebookに統合され、週末の予定検索やリマインダー設定、タスクの削除をチャット上で行えるようになった。これにより、既存のメッセージング環境での作業がシームレスに行えるようになる。 チャットアプリ内での予定管理が一元化し、ユーザーの作業効率が向上。既存のmessenger・facebook利用者にとっては導入障壁が低い。 なし ">
+  <div class="card-top">
+    <div class="card-meta-left">
+      <span class="card-no">#4</span>
+      
+    </div>
+    <time class="card-date">2026-12-10 03:37 JST</time>
+  </div>
+  <h2 class="card-title">MuseがMessenger・Facebookに統合でタスク管理強化</h2>
+  <div class="card-author-row">
+    <span class="card-author">Muse <span class="handle">@Muse</span></span>
+    <span class="card-metrics">いいね 385 / ブックマーク 42</span>
+  </div>
+  <div class="card-section">
+    <div class="section-label">内容</div>
+    <p class="section-body">MetaのパーソナルAIエージェントMuseがMessengerとFacebookに統合され、週末の予定検索やリマインダー設定、タスクの削除をチャット上で行えるようになった。これにより、既存のメッセージング環境での作業がシームレスに行えるようになる。</p>
+    
+  </div>
+  <div class="card-grid">
+    <div class="card-section">
+      <div class="section-label">メリット</div>
+      <p class="section-body">チャットアプリ内での予定管理が一元化し、ユーザーの作業効率が向上。既存のMessenger・Facebook利用者にとっては導入障壁が低い。</p>
+    </div>
+    <div class="card-section">
+      <div class="section-label">デメリット</div>
+      <p class="section-body">なし</p>
+    </div>
+  </div>
+  <div class="card-footer">
+    <fieldset class="status-group" aria-label="採否ステータス">
+      <label class="status-opt"><input type="radio" name="status-2130733555269394452" value="unread" checked><span>未読</span></label><label class="status-opt"><input type="radio" name="status-2130733555269394452" value="read"><span>読了</span></label><label class="status-opt"><input type="radio" name="status-2130733555269394452" value="considering"><span>検討</span></label><label class="status-opt"><input type="radio" name="status-2130733555269394452" value="adopted"><span>採用</span></label>
+    </fieldset>
+    <a class="post-link" href="https://x.com/Muse/status/2130733555269394452" target="_blank" rel="noopener noreferrer">元ポストを開く ↗</a>
+  </div>
+</article>
+<article class="card" data-id="2130426869468316025" data-status="unread" data-search="muse無料スキル100選後編完結！ ラッキー｜aiを武器に。 lucky_note_lab metaのパーソナルaiエージェント『muse』向け無料スキルをまとめた記事の後編が公開され、仕事・日常を楽にするスキルや自動化アイデア、厳選トップ10ランキングが紹介されています。リンク先で詳細を確認できます。 ユーザーがmuseを活用する際に具体的なスキル例や自動化アイデアを即活用できる。 なし ">
+  <div class="card-top">
+    <div class="card-meta-left">
+      <span class="card-no">#3</span>
+      
+    </div>
+    <time class="card-date">2026-12-09 07:18 JST</time>
+  </div>
+  <h2 class="card-title">Muse無料スキル100選後編完結！</h2>
+  <div class="card-author-row">
+    <span class="card-author">ラッキー｜AIを武器に。 <span class="handle">@lucky_note_lab</span></span>
+    <span class="card-metrics">いいね 167 / ブックマーク 362</span>
+  </div>
+  <div class="card-section">
+    <div class="section-label">内容</div>
+    <p class="section-body">MetaのパーソナルAIエージェント『Muse』向け無料スキルをまとめた記事の後編が公開され、仕事・日常を楽にするスキルや自動化アイデア、厳選トップ10ランキングが紹介されています。リンク先で詳細を確認できます。</p>
+    
+  </div>
+  <div class="card-grid">
+    <div class="card-section">
+      <div class="section-label">メリット</div>
+      <p class="section-body">ユーザーがMuseを活用する際に具体的なスキル例や自動化アイデアを即活用できる。</p>
+    </div>
+    <div class="card-section">
+      <div class="section-label">デメリット</div>
+      <p class="section-body">なし</p>
+    </div>
+  </div>
+  <div class="card-footer">
+    <fieldset class="status-group" aria-label="採否ステータス">
+      <label class="status-opt"><input type="radio" name="status-2130426869468316025" value="unread" checked><span>未読</span></label><label class="status-opt"><input type="radio" name="status-2130426869468316025" value="read"><span>読了</span></label><label class="status-opt"><input type="radio" name="status-2130426869468316025" value="considering"><span>検討</span></label><label class="status-opt"><input type="radio" name="status-2130426869468316025" value="adopted"><span>採用</span></label>
+    </fieldset>
+    <a class="post-link" href="https://x.com/lucky_note_lab/status/2130426869468316025" target="_blank" rel="noopener noreferrer">元ポストを開く ↗</a>
+  </div>
+</article>
+<article class="card" data-id="2130710268024148214" data-status="unread" data-search="museがfb・messenger・ig・whatsappに登場 alexandr wang alexandr_wang metaのパーソナルaiアシスタントmuseが、facebookとmessenger、instagram dms、whatsappのチャットで利用可能になったと発表されました。これにより、ユーザーは好きなメッセージングアプリ内でai機能を活用できるようになります。 複数の主要メッセージングアプリで簡単にmuseを利用でき、利便性が向上する。 なし ">
+  <div class="card-top">
+    <div class="card-meta-left">
+      <span class="card-no">#2</span>
+      
+    </div>
+    <time class="card-date">2026-12-10 02:04 JST</time>
+  </div>
+  <h2 class="card-title">MuseがFB・Messenger・IG・WhatsAppに登場</h2>
+  <div class="card-author-row">
+    <span class="card-author">Alexandr Wang <span class="handle">@alexandr_wang</span></span>
+    <span class="card-metrics">いいね 1170 / ブックマーク 86</span>
+  </div>
+  <div class="card-section">
+    <div class="section-label">内容</div>
+    <p class="section-body">MetaのパーソナルAIアシスタントMuseが、FacebookとMessenger、Instagram DMs、WhatsAppのチャットで利用可能になったと発表されました。これにより、ユーザーは好きなメッセージングアプリ内でAI機能を活用できるようになります。</p>
+    
+  </div>
+  <div class="card-grid">
+    <div class="card-section">
+      <div class="section-label">メリット</div>
+      <p class="section-body">複数の主要メッセージングアプリで簡単にMuseを利用でき、利便性が向上する。</p>
+    </div>
+    <div class="card-section">
+      <div class="section-label">デメリット</div>
+      <p class="section-body">なし</p>
+    </div>
+  </div>
+  <div class="card-footer">
+    <fieldset class="status-group" aria-label="採否ステータス">
+      <label class="status-opt"><input type="radio" name="status-2130710268024148214" value="unread" checked><span>未読</span></label><label class="status-opt"><input type="radio" name="status-2130710268024148214" value="read"><span>読了</span></label><label class="status-opt"><input type="radio" name="status-2130710268024148214" value="considering"><span>検討</span></label><label class="status-opt"><input type="radio" name="status-2130710268024148214" value="adopted"><span>採用</span></label>
+    </fieldset>
+    <a class="post-link" href="https://x.com/alexandr_wang/status/2130710268024148214" target="_blank" rel="noopener noreferrer">元ポストを開く ↗</a>
+  </div>
+</article>
+<article class="card" data-id="2130456989293846889" data-status="unread" data-search="muse初心者の使い方相談 みんなのりりむちゃん makaino_sub museの使い始めで、便利な機能や活用法を知りたいと尋ねている投稿。具体的な使い方に関する情報が求められている。 ユーザーが具体的な使い方やコツを共有することで、コミュニティ全体の活用率向上に寄与。 なし ">
+  <div class="card-top">
+    <div class="card-meta-left">
+      <span class="card-no">#1</span>
+      
+    </div>
+    <time class="card-date">2026-12-09 09:18 JST</time>
+  </div>
+  <h2 class="card-title">Muse初心者の使い方相談</h2>
+  <div class="card-author-row">
+    <span class="card-author">みんなのりりむちゃん <span class="handle">@makaino_sub</span></span>
+    <span class="card-metrics">いいね 14403 / ブックマーク 11282</span>
+  </div>
+  <div class="card-section">
+    <div class="section-label">内容</div>
+    <p class="section-body">Museの使い始めで、便利な機能や活用法を知りたいと尋ねている投稿。具体的な使い方に関する情報が求められている。</p>
+    
+  </div>
+  <div class="card-grid">
+    <div class="card-section">
+      <div class="section-label">メリット</div>
+      <p class="section-body">ユーザーが具体的な使い方やコツを共有することで、コミュニティ全体の活用率向上に寄与。</p>
+    </div>
+    <div class="card-section">
+      <div class="section-label">デメリット</div>
+      <p class="section-body">なし</p>
+    </div>
+  </div>
+  <div class="card-footer">
+    <fieldset class="status-group" aria-label="採否ステータス">
+      <label class="status-opt"><input type="radio" name="status-2130456989293846889" value="unread" checked><span>未読</span></label><label class="status-opt"><input type="radio" name="status-2130456989293846889" value="read"><span>読了</span></label><label class="status-opt"><input type="radio" name="status-2130456989293846889" value="considering"><span>検討</span></label><label class="status-opt"><input type="radio" name="status-2130456989293846889" value="adopted"><span>採用</span></label>
+    </fieldset>
+    <a class="post-link" href="https://x.com/makaino_sub/status/2130456989293846889" target="_blank" rel="noopener noreferrer">元ポストを開く ↗</a>
+  </div>
+</article>
+  </main>
+  <div id="empty-state" class="empty-state" style="display:none;">条件に一致するカードはありません。</div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "muse_adoption_desk_status_v1";
+  const VALID_STATUSES = new Set(["unread", "read", "considering", "adopted"]);
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+  } catch (e) {
+    saved = {};
+  }
+
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+  const searchInput = document.getElementById("search-input");
+  const emptyState = document.getElementById("empty-state");
+  let activeFilter = "all";
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch (e) {}
+  }
+
+  function applyStoredStatuses() {
+    cards.forEach((card) => {
+      const id = card.dataset.id;
+      const st = VALID_STATUSES.has(saved[id]) ? saved[id] : "unread";
+      card.dataset.status = st;
+      const radio = card.querySelector('input[type="radio"][value="' + st + '"]');
+      if (radio) radio.checked = true;
+    });
+  }
+
+  function updateView() {
+    const terms = (searchInput.value || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const counts = { all: 0, unread: 0, read: 0, considering: 0, adopted: 0 };
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const st = card.dataset.status || "unread";
+      const hay = card.dataset.search || "";
+      const matchQuery = terms.every((t) => hay.includes(t));
+      if (matchQuery) {
+        counts.all += 1;
+        if (counts[st] !== undefined) counts[st] += 1;
+      }
+      const matchTab = activeFilter === "all" || st === activeFilter;
+      const show = matchQuery && matchTab;
+      card.classList.toggle("hidden", !show);
+      if (show) visible += 1;
+    });
+
+    Object.keys(counts).forEach((k) => {
+      const el = document.getElementById("count-" + k);
+      if (el) el.textContent = String(counts[k]);
+    });
+    emptyState.style.display = visible === 0 ? "block" : "none";
+  }
+
+  cards.forEach((card) => {
+    const id = card.dataset.id;
+    card.querySelectorAll('input[type="radio"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        const val = VALID_STATUSES.has(radio.value) ? radio.value : "unread";
+        card.dataset.status = val;
+        saved[id] = val;
+        persist();
+        updateView();
+      });
+    });
+  });
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.filter || "all";
+      tabs.forEach((b) => b.classList.toggle("active", b === btn));
+      updateView();
+    });
+  });
+
+  searchInput.addEventListener("input", updateView);
+
+  applyStoredStatuses();
+  updateView();
+})();
+</script>
+</body>
+</html>
