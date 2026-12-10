@@ -3,14 +3,14 @@
   // パラメータ定義: [最小, 最大, 既定]
   const DEFS = {
     bob: [-40, 40, 0],      // 浮き沈み px（+が下）
-    tilt: [-15, 15, 0],     // 頭の傾き 度
+    tilt: [-4, 4, 0],       // 頭の傾き 度（首の下地が足りる範囲に制限）
     blink: [0, 1, 0],       // 0=開 1=閉
     mouth: [0, 1, 0],       // 口の開き
     smile: [0, 1, 0],       // 口角の広がり
     brow: [-1, 1, 0],       // 眉の上下（+上）
     eyeScale: [0.5, 1.6, 1],// 目の大きさ
-    pawWave: [-40, 40, 0],  // 振る腕の角度 度
-    pawHold: [-20, 20, 0],  // ノートを持つ腕の上下 px
+    pawWave: [-32, 32, 0],  // 振る腕の角度 度（付け根の下地が足りる範囲に制限）
+    pawHold: [-3, 3, 0],    // ノートを持つ腕の上下 px（頭との境が開かない範囲に制限）
   };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const names = Object.keys(DEFS);
@@ -26,7 +26,7 @@
 
   const EXPRESSIONS = {
     normal: {},
-    smile: { smile: 1, brow: 0.3, eyeScale: 0.85, mouth: 0.15 },
+    smile: { smile: 1, brow: 0.3, eyeScale: 0.85, mouth: 0 },
     surprised: { brow: 1, eyeScale: 1.45, mouth: 0.9, smile: 0 },
   };
   const MOTIONS = {

@@ -5,7 +5,7 @@ const T0 = performance.now();
 
 async function load() {
   meta = await (await fetch('layers/meta.json')).json();
-  cv.width = cv.height = 800;
+  cv.width = cv.height = +new URLSearchParams(location.search).get('size') || 800;  // ?size=1600 は検証撮影用
   await Promise.all(Object.keys(meta.layers).map(n => new Promise((ok, ng) => {
     const i = new Image(); i.onload = () => { imgs[n] = i; ok(); }; i.onerror = ng; i.src = `layers/${n}.png`;
   })));
@@ -24,43 +24,52 @@ async function pollCue() {
   } catch (e) { cueStatus = 'cue: unreachable (' + e.message + ')'; }
 }
 
-// レイヤー描画: 原画座標(1600)→キャンバス(800)。pivotを中心に回転/拡縮
+// レイヤー描画: 原画座標(1600)の下書きキャンバスへ描き、最後に800へ縮小する。
+// 縮小を最後に1回にすることで、静止時は原画と同一画素になり、レイヤー境の縮小ブレンド線(継ぎ目)が出ない。
+const off = document.createElement('canvas'); off.width = off.height = 1600;
+const octx = off.getContext('2d');
 function draw(name, p, tf = {}) {
   const L = meta.layers[name], img = imgs[name]; if (!img) return;
   const px = tf.pivot ? tf.pivot[0] : L.x + L.w / 2, py = tf.pivot ? tf.pivot[1] : L.y + L.h / 2;
-  ctx.save();
-  ctx.translate(px + (tf.dx || 0), py + (tf.dy || 0));
-  ctx.rotate((tf.rot || 0) * Math.PI / 180);
-  ctx.scale(tf.sx || 1, tf.sy || 1);
-  ctx.globalAlpha = tf.alpha === undefined ? 1 : tf.alpha;
-  ctx.drawImage(img, L.x - px, L.y - py);
-  ctx.restore();
+  octx.save();
+  octx.translate(px + (tf.dx || 0), py + (tf.dy || 0));
+  octx.rotate((tf.rot || 0) * Math.PI / 180);
+  octx.scale(tf.sx || 1, tf.sy || 1);
+  octx.globalAlpha = tf.alpha === undefined ? 1 : tf.alpha;
+  octx.drawImage(img, L.x - px, L.y - py);
+  octx.restore();
 }
 const center = n => [meta.layers[n].x + meta.layers[n].w / 2, meta.layers[n].y + meta.layers[n].h / 2];
 
+// 重ね順: bg → 振る腕(根元を体の下へ差し込み) → 体 → 頭グループ → お腹 → ノートを持つ腕(頭の下端の上)
+// bob は全パーツ共通で動かす（パーツ間のずれ＝継ぎ目を作らない）。
 function render(p) {
-  ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-  ctx.clearRect(0, 0, 1600, 1600);
+  octx.clearRect(0, 0, 1600, 1600);
   const pv = meta.pivots, bob = p.bob;
   draw('bg', p);
-  draw('body', p, { dy: bob * 0.5 });
-  draw('arm_hold', p, { pivot: pv.arm_hold, dy: bob * 0.5 + p.pawHold });
-  // 頭グループ: 頭の枢軸まわりに回転。子パーツは同じ変換を共有
-  ctx.save();
-  ctx.translate(pv.head[0], pv.head[1] + bob); ctx.rotate(p.tilt * Math.PI / 180); ctx.translate(-pv.head[0], -pv.head[1]);
+  draw('arm_wave', p, { pivot: pv.arm_wave, rot: p.pawWave, dy: bob });
+  draw('body', p, { dy: bob });
+  octx.save();
+  octx.translate(pv.head[0], pv.head[1] + bob); octx.rotate(p.tilt * Math.PI / 180); octx.translate(-pv.head[0], -pv.head[1]);
   draw('head', p);
   const browDy = -p.brow * 14, es = p.eyeScale, open = 1 - p.blink;
   for (const s of ['l', 'r']) {
     draw('brow_' + s, p, { dy: browDy });
     draw('eye_' + s, p, { sx: es, sy: Math.max(0.06, es * open) });
   }
-  const mo = p.mouth, ms = 1 + 0.3 * p.smile;
-  const mc = center('mouth');
-  draw('mouth', p, { pivot: [mc[0], meta.layers.mouth.y], sx: ms, sy: 1 + 0.15 * p.smile, dy: mo * 6, alpha: 1 - Math.min(1, mo * 1.5) });
-  if (mo > 0.02) draw('mouth_open', p, { pivot: [center('mouth_open')[0], meta.layers.mouth_open.y], sx: 0.7 + 0.5 * p.smile * 0 + 0.3 * mo, sy: mo, alpha: Math.min(1, mo * 3) });
-  ctx.restore();
-  draw('arm_wave', p, { pivot: pv.arm_wave, rot: p.pawWave, dy: bob * 0.5 });
+  // 口: 閉口(左右の弧)と開口は排他。半透明で重ねない。どちらも付け根(人中の下端)を支点に拡縮する
+  const mo = p.mouth, j = pv.mouth;
+  if (mo < MOUTH_OPEN_AT) draw('mouth', p, { pivot: j, sx: 1 + 0.1 * p.smile, sy: 1 + 0.06 * p.smile });
+  else draw('mouth_open', p, { pivot: j, sx: 0.6 + 0.4 * mo, sy: 0.2 + 0.8 * mo });
+  octx.restore();
+  draw('belly', p, { dy: bob });
+  draw('arm_hold', p, { pivot: pv.arm_hold, dy: bob + p.pawHold });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(off, 0, 0, cv.width, cv.height);
 }
+const MOUTH_OPEN_AT = 0.06;
 
 function frame(now) {
   const t = (now - T0) / 1000;
