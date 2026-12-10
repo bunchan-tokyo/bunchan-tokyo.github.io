@@ -1,6 +1,6 @@
 const P = window.NagiParams;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let meta, imgs = {}, state = P.newState(), manual = null, cueStatus = 'cue: -';
+let tl = null, meta, imgs = {}, state = P.newState(), manual = null, cueStatus = 'cue: -';
 const T0 = performance.now();
 
 async function load() {
@@ -9,7 +9,14 @@ async function load() {
   await Promise.all(Object.keys(meta.layers).map(n => new Promise((ok, ng) => {
     const i = new Image(); i.onload = () => { imgs[n] = i; ok(); }; i.onerror = ng; i.src = `layers/${n}.png`;
   })));
-  buildUI(); requestAnimationFrame(frame); setInterval(pollCue, 500); pollCue();
+  const q = new URLSearchParams(location.search), tlUrl = q.get('tl');
+  if (document.getElementById('sliders')) buildUI();
+  if (tlUrl) {  // タイムライン再生モード（Shorts用）。?render=1 は外部から window.renderAt(t) で1コマずつ描画
+    tl = await (await fetch(tlUrl)).json();
+    if (!q.get('render')) requestAnimationFrame(tlFrame);
+    window.renderAt = renderAt; window.ready = true; return;
+  }
+  requestAnimationFrame(frame); setInterval(pollCue, 500); pollCue();
 }
 
 async function pollCue() {
@@ -70,6 +77,16 @@ function render(p) {
   ctx.drawImage(off, 0, 0, cv.width, cv.height);
 }
 const MOUTH_OPEN_AT = 0.06;
+
+function renderAt(t) {
+  render(P.computeParams(P.stateAt(tl, t), t));
+  const sub = document.getElementById('sub'); if (sub) sub.textContent = P.subAt(tl, t);
+}
+function tlFrame() {
+  const a = document.getElementById('voice');
+  renderAt(a && !a.paused ? a.currentTime : 0);
+  requestAnimationFrame(tlFrame);
+}
 
 function frame(now) {
   const t = (now - T0) / 1000;

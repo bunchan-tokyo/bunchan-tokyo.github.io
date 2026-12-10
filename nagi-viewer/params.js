@@ -75,6 +75,15 @@
     return clampParams({ ...p, ...state.override });
   }
 
-  const api = { DEFS, names, EXPRESSIONS, MOTIONS, defaults, clampParams, autoBlink, parseCue, newState, applyCue, computeParams };
+  // タイムライン(timeline.json)の時刻tの状態: その時刻以前の最後のcue + 音量由来のmouth（既存cue制御とは独立。同じ computeParams に渡せる）
+  function stateAt(tl, t) {
+    let c = tl.cues[0];
+    for (const x of tl.cues) if (x.t <= t) c = x;
+    const i = clamp(Math.floor(t * tl.fps), 0, tl.mouth.length - 1);
+    return { expression: c.expression, motion: c.motion, override: { mouth: t >= tl.duration ? 0 : tl.mouth[i] }, autoBlink: true };
+  }
+  const subAt = (tl, t) => (tl.subs.find(s => t >= s.t0 && t < s.t1) || {}).text || '';
+
+  const api = { stateAt, subAt, DEFS, names, EXPRESSIONS, MOTIONS, defaults, clampParams, autoBlink, parseCue, newState, applyCue, computeParams };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NagiParams = api;
 })(typeof window !== 'undefined' ? window : globalThis);
