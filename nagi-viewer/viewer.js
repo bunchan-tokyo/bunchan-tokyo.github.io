@@ -81,6 +81,7 @@ const MOUTH_OPEN_AT = 0.06;
 function renderAt(t) {
   render(P.computeParams(P.stateAt(tl, t), t));
   const sub = document.getElementById('sub'); if (sub) sub.textContent = P.subAt(tl, t);
+  const cr = document.getElementById('credit'); if (cr) cr.style.visibility = P.creditAt(tl, t) ? 'visible' : 'hidden';
 }
 function tlFrame() {
   const a = document.getElementById('voice');

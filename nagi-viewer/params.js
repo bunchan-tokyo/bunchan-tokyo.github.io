@@ -84,6 +84,9 @@
   }
   const subAt = (tl, t) => (tl.subs.find(s => t >= s.t0 && t < s.t1) || {}).text || '';
 
-  const api = { stateAt, subAt, DEFS, names, EXPRESSIONS, MOTIONS, defaults, clampParams, autoBlink, parseCue, newState, applyCue, computeParams };
+  // クレジットは音声の最後の2秒だけ（音声末尾 = 最終字幕t1 + 0.15）
+  const creditAt = (tl, t) => t >= tl.subs[tl.subs.length - 1].t1 + 0.15 - 2;
+
+  const api = { stateAt, subAt, creditAt, DEFS, names, EXPRESSIONS, MOTIONS, defaults, clampParams, autoBlink, parseCue, newState, applyCue, computeParams };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NagiParams = api;
 })(typeof window !== 'undefined' ? window : globalThis);
