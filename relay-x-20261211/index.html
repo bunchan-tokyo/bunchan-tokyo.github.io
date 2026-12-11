@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗号化リレー</title>
+<style>body{font-family:sans-serif;margin:24px;line-height:1.6}textarea,input{width:100%;font-size:16px;padding:10px;box-sizing:border-box}button{font-size:16px;padding:12px 20px;margin:12px 0}</style>
+</head><body>
+<h2>Xパスワード暗号化リレー</h2>
+<p>パスワードはこの端末の中で暗号化されます。平文はどこにも送信されません。出てきた暗号文をコピーして、ぶんちゃんに送ってください。</p>
+<input type="password" id="pw" placeholder="Xのパスワード" autocomplete="off">
+<button id="go">暗号化する</button>
+<textarea id="out" rows="8" readonly placeholder="ここに暗号文が出ます"></textarea>
+<button id="copy">暗号文をコピー</button>
+<script>
+const SPKI_B64 = "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAn5qPBxv77/3xlNAiDooKPrx847Bvj8BMVfr6R/NxZO851Z++VlkloguVCpy6eKKyrdWcvKDJgsEdPDpnyhP7IWvdeyy3W/DMa81IMdkPtG0QxOHG2ReaDTtuoTjYr/J3HXeNYAJmS/bCfzicx7aSHc6fAfrwHSdDIRnkXTT83TSvFpT5GFcz2m+jIsqFbRnXsrdGNNVS1taTWam4NCIIj/1ySzaS9dL25cL2N8yPTzRGAyhDErO4z/FmJWWI2Lxt6xt0GyC5Lrq6GlDk3j3U3UEf8Rz23KHV8jxJkLeugsKO1q+gCKm9KWGjegqpXcfRm5tgBL1AuhF3Cad1RFRxrkwGw1R5+4Kbstkfhm1vT1DCl8UXodMQF6/babRoVGeJBcc6a5FGofvARUo9GkCwp5wAiXW2rlf8skO1CJCqupKAaxI3bbTUE3dN5rq8Njrxszk47LUmt2lgsO1jrx3+uYxkpBNgIGKHjTDNyk/rmlpKh6ksmmjmn3/VgUc1dQvLYYMlVJbraQXF7Fm1/GxsvMMuAeg0pjxq1r0wEWWBVFJojGM8XP3B6queFBtmNo8+KVe5ewi/oG55a7/DZF84Q50PpAbh7bIrEhHfetKdj0hBVlEeNeWvh8Ujxp5d/MGfmdr/cqc0sZWCTSg1+0M5jUB48nijsZ07eD+viDf1zfcCAwEAAQ==";
+function b64ToBuf(b64){const s=atob(b64);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer;}
+function bufToB64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+document.getElementById("go").onclick = async () => {
+  const pw = document.getElementById("pw").value;
+  if(!pw){alert("パスワードを入れてください");return;}
+  const key = await crypto.subtle.importKey("spki", b64ToBuf(SPKI_B64), {name:"RSA-OAEP",hash:"SHA-256"}, false, ["encrypt"]);
+  const ct = await crypto.subtle.encrypt({name:"RSA-OAEP"}, key, new TextEncoder().encode(pw));
+  document.getElementById("out").value = bufToB64(ct);
+  document.getElementById("pw").value = "";
+};
+document.getElementById("copy").onclick = async () => {
+  const out = document.getElementById("out");
+  out.select();
+  try{ await navigator.clipboard.writeText(out.value); alert("コピーしました"); }
+  catch(e){ document.execCommand("copy"); alert("コピーしました"); }
+};
+</script></body></html>
