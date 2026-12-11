@@ -1,1 +1,23 @@
+# Build / deploy tooling
 .wrangler/
+
+# Environment & local Cloudflare secrets (defense-in-depth alongside agent-guard)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Keys, certificates, credentials & secret files
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials*
+*credentials*
+*secret*
+*token*.json
