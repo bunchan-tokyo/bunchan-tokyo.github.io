@@ -251,6 +251,67 @@
       sky('#efe4d0', '#e0cfae'); const k = ease(u / 0.6), k2 = ease((u - 1) / 0.6); c.globalAlpha = k; rect(40, 120, 340, 340, 34, '#fff'); text('江戸', 210, 190, 70, '#d2603a', 280); text('引き裂き箸', 210, 290, 52, INK, 300); text('（竹）', 210, 370, 50, INK, 280);
       c.globalAlpha = k2; poly([[395, 270], [450, 270], [450, 240], [505, 290], [450, 340], [450, 310], [395, 310]], '#f08a3c', 0); rect(520, 120, 340, 340, 34, '#fff'); text('吉野', 690, 190, 70, '#d2603a', 280); text('杉の端材', 690, 290, 52, INK, 300); text('（酒樽）', 690, 370, 50, INK, 280); c.globalAlpha = 1;
     },
+    ty_block(u) {
+      sky('#e9f2fb', '#cfe0f0'); rect(0, 470, W, 110, 0, '#a3a8b0', 0); line(0, 470, W, 470); const k = ease(u / 0.8);
+      c.globalAlpha = k; rect(250, 200, 400, 230, 24, '#b9bcc2', 7); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) circ(320 + i * 65, 255 + j * 60, 16, '#cfd2d8', 5); c.globalAlpha = 1;
+      text('1967年 岡山で世界初', 450, 60, 54, INK, 800); text('最初はコンクリート色', 450, 135, 44, INK, 700);
+    },
+    ty_yellow(u) {
+      sky('#e9f2fb', '#cfe0f0'); rect(0, 470, W, 110, 0, '#5a5f68', 0); line(0, 470, W, 470); const k = ease(u / 0.8);
+      rect(250, 200, 400, 230, 24, k > 0.5 ? '#f6cf2a' : '#b9bcc2', 7); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) circ(320 + i * 65, 255 + j * 60, 16, '#f9e27a', 5);
+      text('弱視の人にも見やすい黄色', 450, 60, 52, INK, 820); text('暗い路面と区別しやすい', 450, 135, 44, INK, 700);
+    },
+    em_mirror(u) {
+      sky('#f4efe6', '#e2d9c8'); rect(120, 80, 660, 440, 20, '#d9d2c2', 7); rect(190, 130, 520, 330, 14, '#dff0fa', 7);
+      const g = ((u * 0.4) % 1); poly([[190, 130], [190 + 120, 130], [190 + 40, 460], [190, 460]], '#ffffff', 0); line(300 + 200 * g, 150, 230 + 200 * g, 440, '#ffffffaa', 20);
+      rect(730, 200, 40, 200, 10, '#aab3c2', 5); circ(750, 250, 10, '#ee5b5b', 0); circ(750, 300, 10, '#aab3c2', 0); text('エレベーターの鏡', 450, 40, 46, INK, 600);
+    },
+    em_wheel(u) {
+      sky('#f4efe6', '#e2d9c8'); rect(120, 110, 660, 380, 20, '#e8e2d4', 7); rect(190, 140, 520, 250, 14, '#dff0fa', 7); text('鏡', 450, 215, 60, '#7fa8c0', 160);
+      const x = 520 - 80 * ease(u / 1.2); circ(x, 330, 38, '#4a90e2', 6); circ(x, 330, 12, '#fff', 4); rect(x - 22, 255, 44, 60, 16, '#4a90e2', 6); circ(x, 232, 24, '#ffd9b0', 6);
+      arrow(640, 300, 380, '#f08a3c'); line(130, 410, 770, 410); text('後ろ向きで降りる', 450, 45, 50, INK, 700);
+    },
+    pw_round(u) {
+      sky('#bfe3f8', '#eaf6fc'); rect(120, 80, 660, 430, 60, '#f1f3f6', 8); rect(300, 150, 300, 260, 110, '#8ec8ec', 8); circ(560, 210, 22, '#fff', 0);
+      text('角が丸い窓', 450, 45, 54, INK, 700); ;
+    },
+    pw_comet(u) {
+      sky('#f1ece0', '#ddd2bb'); const k = ease(u / 0.8);
+      rect(60, 130, 340, 300, 16, '#fff', 7); rect(120, 190, 220, 180, 0, '#8ec8ec', 7); line(120, 190, 150 + 20 * k, 215 + 20 * k, '#e0443c', 8);
+      rect(500, 130, 340, 300, 16, '#fff', 7); rect(560, 190, 220, 180, 70, '#8ec8ec', 7);
+      text('角あり', 230, 475, 44, '#e0443c', 300); text('角が丸い', 670, 475, 44, '#2f9e63', 300); text('コメットの教訓', 450, 50, 50, INK, 700);
+    },
+    yc_yawn(u) {
+      sky('#fdf3e0', '#f5dfb5'); [[250, 'normal'], [650, 'yawn']].forEach(([x, k], i) => {
+        const o = k === 'yawn' ? 28 * Math.abs(Math.sin(u * 1.6 - 0.8)) : 28 * Math.abs(Math.sin(u * 1.6)); circ(x, 300, 120, '#ffd9b0', 8); circ(x - 40, 270, 10, INK, 0); circ(x + 40, 270, 10, INK, 0);
+        ell(x, 350, 34, 12 + o, '#a8433a', 6); });
+      text('あくび → あくび', 450, 60, 56, INK, 700);
+    },
+    yc_why(u) {
+      sky('#fdf3e0', '#f5dfb5'); ['共感説', '気づく力', '注意をそろえる'].forEach((t, i) => { c.globalAlpha = ease((u - i * 0.5) / 0.5); rect(130, 110 + i * 130, 640, 100, 28, i === 0 ? '#fff6c8' : '#fff'); text(t, 450, 160 + i * 130, 52, '#d2603a', 560); });
+      c.globalAlpha = 1; text('どれも、諸説あり', 450, 50, 44, INK, 600);
+    },
+    pp_kernel(u) {
+      sky('#fdf3e0', '#f6dfb8'); rect(0, 490, W, 90, 0, '#c89a64', 0); line(0, 490, W, 490); const t = u % 3, pop = t > 1.6 ? ease((t - 1.6) / 0.3) : 0;
+      if (pop < 0.5) { ell(450, 360 - 14 * Math.abs(Math.sin(u * 5)) * (t > 1 ? 1 : 0), 70, 90, '#f6cf2a', 8); text('水分14%', 450, 360, 36, INK, 120); }
+      else { const s = 1 + 0.25 * Math.sin(u * 3); [[400, 330, 70], [480, 300, 80], [450, 380, 70], [370, 390, 55]].forEach(([x, y, r]) => circ(x, y - 40 * (1 - pop) , r * s, '#fff', 8)); }
+      text(pop < 0.5 ? '粒の中に水分' : 'ポンッ！', 450, 60, 56, INK, 600);
+    },
+    pp_steam(u) {
+      sky('#fdf3e0', '#f6dfb8'); const p = Math.min(1, u / 2.4); ell(450, 320, 150, 190, '#f6cf2a', 8);
+      for (let i = 0; i < 14; i++) { const a = i * 2.4 + u * 1.5, r = 40 + 55 * ((Math.sin(a) + 1) / 2); circ(450 + r * Math.cos(a * 0.7) * 1.2, 320 + r * Math.sin(a) * 1.5, 8 + 4 * p, '#fff', 0); }
+      c.strokeStyle = '#e0443c'; c.lineWidth = 8; c.setLineDash([14, 10]); c.beginPath(); c.ellipse(450, 320, 150 + 14 * p, 190 + 14 * p, 0, 0, 7); c.stroke(); c.setLineDash([]);
+      text('水蒸気 → 圧力UP → 約180度で破裂', 450, 50, 40, INK, 820);
+    },
+    er_graphite(u) {
+      sky('#f4f1ea', '#e3ddcf'); rect(60, 230, 780, 150, 12, '#fff', 7); for (let i = 0; i < 70; i++) { const x = 100 + (i * 37) % 700, y = 260 + (i * 53) % 90; circ(x, y, 5, '#33304a', 0); }
+      text('鉛筆の字＝黒鉛の粒', 450, 80, 54, INK, 760); text('紙にくっついている', 450, 150, 46, INK, 700);
+    },
+    er_crumb(u) {
+      sky('#f4f1ea', '#e3ddcf'); rect(60, 330, 780, 80, 12, '#fff', 7); const x = 250 + 300 * (0.5 + 0.5 * Math.sin(u * 2));
+      rect(x - 90, 250, 180, 120, 22, '#f2a8b8', 7); for (let i = 0; i < 12; i++) circ(x - 70 + i * 13, 360, 5, '#33304a', 0);
+      [[150, 450], [210, 470], [700, 460], [760, 440]].forEach(([a, b]) => ell(a, b, 22, 9, '#555', 0, 0.5)); text('消しゴムが粒を取る → 消しカス', 450, 60, 44, INK, 820);
+    },
   };
     // 全画面シーン: 900x580のカットを幅いっぱい(x1.2)に拡大して上部に置き、上端・下端の1行を画面端まで引き延ばして背景とつなぐ
   const SW = 1080, SH = 1920, SC = SW / W, TOP = 170, off = document.createElement('canvas'); off.width = W; off.height = H;
