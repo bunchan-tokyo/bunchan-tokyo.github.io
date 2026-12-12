@@ -26,7 +26,7 @@ async function pollCue() {
     const cue = P.parseCue(await r.text());
     if (!cue) { cueStatus = 'cue: invalid JSON (ignored)'; return; }
     if (manual) manual = null, document.getElementById('manual').checked = false;
-    state = P.applyCue(state, cue);
+    state = P.applyCue(state, cue, (performance.now() - T0) / 1000);
     cueStatus = `cue ok seq=${cue.seq} expr=${state.expression} motion=${state.motion}`;
   } catch (e) { cueStatus = 'cue: unreachable (' + e.message + ')'; }
 }
@@ -50,19 +50,40 @@ const center = n => [meta.layers[n].x + meta.layers[n].w / 2, meta.layers[n].y +
 
 // 重ね順: bg → 振る腕(根元を体の下へ差し込み) → 体 → 頭グループ → お腹 → ノートを持つ腕(頭の下端の上)
 // bob は全パーツ共通で動かす（パーツ間のずれ＝継ぎ目を作らない）。
-function render(p) {
+// 水面: ゆるい光の帯（背景の筋の目立ちを抑える）と、浮き沈み周期に合わせて広がる波紋リング。ナギの後ろにだけ描く
+function drawWater(t) {
+  octx.save(); octx.lineCap = 'round';
+  for (let k = 0; k < 6; k++) {
+    const y0 = 820 + k * 120; octx.beginPath();
+    for (let x = -20; x <= 1620; x += 40) { const y = y0 + 9 * Math.sin(x / 110 + t * 0.7 + k * 1.7); x < 0 ? octx.moveTo(x, y) : octx.lineTo(x, y); }
+    octx.strokeStyle = `rgba(255,255,255,${0.07 + 0.04 * Math.sin(t * 0.9 + k)})`; octx.lineWidth = 10; octx.stroke();
+  }
+  const per = 2 * Math.PI / 1.6;  // idle の bob 周期
+  for (let r = 0; r < 2; r++) {
+    const u = ((t / per) + r / 2) % 1;
+    octx.beginPath(); octx.ellipse(800, 1180, 120 + 480 * u, 30 + 120 * u, 0, 0, 2 * Math.PI);
+    octx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - u) * Math.min(1, u * 6)})`; octx.lineWidth = 5 * (1 - u) + 2; octx.stroke();
+  }
+  octx.restore();
+}
+
+function render(p, t = 0) {
   octx.clearRect(0, 0, 1600, 1600);
   const pv = meta.pivots, bob = p.bob;
   draw('bg', p);
+  drawWater(t);
+  // ナギ全体: 呼吸(拡縮)とスウェイ(回転)を体の下側の支点で適用。背景は動かさない
+  octx.save();
+  octx.translate(pv.sway[0], pv.sway[1]); octx.rotate(p.sway * Math.PI / 180); octx.scale(p.breathe, p.breathe); octx.translate(-pv.sway[0], -pv.sway[1]);
   draw('arm_wave', p, { pivot: pv.arm_wave, rot: p.pawWave, dy: bob });
   draw('body', p, { dy: bob });
   octx.save();
-  octx.translate(pv.head[0], pv.head[1] + bob); octx.rotate(p.tilt * Math.PI / 180); octx.translate(-pv.head[0], -pv.head[1]);
+  octx.translate(pv.head[0] + p.headX, pv.head[1] + bob + p.nod); octx.rotate(p.tilt * Math.PI / 180); octx.translate(-pv.head[0], -pv.head[1]);
   draw('head', p);
   const browDy = -p.brow * 14, es = p.eyeScale, open = 1 - p.blink;
   for (const s of ['l', 'r']) {
     draw('brow_' + s, p, { dy: browDy });
-    draw('eye_' + s, p, { sx: es, sy: Math.max(0.06, es * open) });
+    draw('eye_' + s, p, { dx: p.gazeX, dy: p.gazeY, sx: es, sy: Math.max(0.06, es * open) });
   }
   // 口: 閉口(左右の弧)と開口は排他。半透明で重ねない。どちらも付け根(人中の下端)を支点に拡縮する
   const mo = p.mouth, j = pv.mouth;
@@ -71,6 +92,7 @@ function render(p) {
   octx.restore();
   draw('belly', p, { dy: bob });
   draw('arm_hold', p, { pivot: pv.arm_hold, dy: bob + p.pawHold });
+  octx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingQuality = 'high';
   ctx.clearRect(0, 0, cv.width, cv.height);
@@ -79,7 +101,7 @@ function render(p) {
 const MOUTH_OPEN_AT = 0.06;
 
 function renderAt(t) {
-  render(P.computeParams(P.stateAt(tl, t), t));
+  render(P.computeParams(P.stateAt(tl, t), t), t);
   const sub = document.getElementById('sub'); if (sub) sub.textContent = P.subAt(tl, t);
   const cr = document.getElementById('credit'); if (cr) cr.style.visibility = P.creditAt(tl, t) ? 'visible' : 'hidden';
 }
@@ -92,7 +114,7 @@ function tlFrame() {
 function frame(now) {
   const t = (now - T0) / 1000;
   const p = manual ? P.clampParams(manual) : P.computeParams(state, t);
-  render(p);
+  render(p, t);
   document.getElementById('status').textContent = cueStatus + (manual ? ' | MANUAL' : '');
   for (const n of P.names) { const el = document.getElementById('v_' + n); if (el && !manual) el.value = p[n]; }
   requestAnimationFrame(frame);
