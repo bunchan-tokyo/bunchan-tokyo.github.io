@@ -70,8 +70,7 @@ function drawWater(t) {
 function render(p, t = 0) {
   octx.clearRect(0, 0, 1600, 1600);
   const pv = meta.pivots, bob = p.bob;
-  draw('bg', p);
-  drawWater(t);
+  if (!document.getElementById('ill')) { draw('bg', p); drawWater(t); }  // Shorts(全画面シーン)ではナギは枠・背景なしで描く
   // ナギ全体: 呼吸(拡縮)とスウェイ(回転)を体の下側の支点で適用。背景は動かさない
   octx.save();
   octx.translate(pv.sway[0], pv.sway[1]); octx.rotate(p.sway * Math.PI / 180); octx.scale(p.breathe, p.breathe); octx.translate(-pv.sway[0], -pv.sway[1]);
@@ -102,6 +101,8 @@ const MOUTH_OPEN_AT = 0.06;
 
 function renderAt(t) {
   render(P.computeParams(P.stateAt(tl, t), t), t);
+  const ic = document.getElementById('ill'), cut = (tl.ills || []).filter(x => x.t0 <= t).pop();
+  if (ic && cut && window.NagiIll) NagiIll.scene(ic.getContext('2d'), cut.name, t - cut.t0);
   const sub = document.getElementById('sub'); if (sub) sub.textContent = P.subAt(tl, t);
   const cr = document.getElementById('credit'); if (cr) cr.style.visibility = P.creditAt(tl, t) ? 'visible' : 'hidden';
 }

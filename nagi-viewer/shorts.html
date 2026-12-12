@@ -1,15 +1,16 @@
 <!doctype html><meta charset="utf-8"><title>ナギ Shorts試作</title><meta name="viewport" content="width=device-width">
 <style>html,body{margin:0;background:#16243f;font-family:"Noto Sans CJK JP",sans-serif}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:linear-gradient(#1c3157,#0f1a30);transform-origin:0 0}
-#title{position:absolute;top:110px;width:100%;text-align:center;color:#fff;font-size:76px;font-weight:700}
-canvas{position:absolute;top:260px;left:0;width:1080px;height:1080px}
+#title{position:absolute;top:70px;width:100%;text-align:center;color:#fff;font-size:76px;font-weight:900;-webkit-text-stroke:12px #1c3157;paint-order:stroke fill}
+#cv{position:absolute;top:610px;left:60px;width:960px;height:960px}#title,#sub,#credit{z-index:2}
+#ill{position:absolute;top:0;left:0;width:1080px;height:1920px}
 #sub{position:absolute;top:1400px;left:60px;width:960px;height:330px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:92px;font-weight:900;line-height:1.3;-webkit-text-stroke:14px #000;paint-order:stroke fill}
-#credit{position:absolute;bottom:40px;width:100%;text-align:center;color:#cbd5e8;font-size:28px;visibility:hidden}
+#credit{position:absolute;bottom:40px;width:100%;text-align:center;visibility:hidden}#credit span{background:#0a0e1c;color:#fff;font-size:28px;padding:8px 28px;border-radius:30px}
 #play{position:absolute;top:1780px;left:340px;font-size:44px;padding:10px 40px}</style>
-<div id="stage"><div id="title">ナギのなんで？</div><canvas id="cv"></canvas><div id="sub"></div><div id="credit">VOICEVOX:猫使ビィ</div>
+<div id="stage"><div id="title">ナギのなんで？</div><canvas id="ill" width="1080" height="1920"></canvas><canvas id="cv"></canvas><div id="sub"></div><div id="credit"><span>VOICEVOX:猫使ビィ</span></div>
 <button id="play" onclick="v.play();this.remove()">▶ 再生</button></div><audio id="voice" src="voice.mp3"></audio>
 <script>var v=document.getElementById('voice'),q=new URLSearchParams(location.search);
 if(!q.get('render')){var s=Math.min(innerWidth/1080,innerHeight/1920);document.getElementById('stage').style.transform='scale('+s+')'}
 else document.getElementById('play').remove();
 history.replaceState(null,'','?tl=timeline.json&size=1080'+(q.get('render')?'&render=1':''));</script>
-<script src="params.js"></script><script src="viewer.js"></script>
+<script src="ill.js"></script><script src="params.js"></script><script src="viewer.js"></script>

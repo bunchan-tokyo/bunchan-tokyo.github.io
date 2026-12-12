@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><script src="ill.js"></script><script>
+const q=new URLSearchParams(location.search),u=+(q.get('u')||2.5),n=NagiIll.names;document.body.style.width='1800px';
+n.forEach(k=>{const d=document.createElement('div');d.style.cssText='display:inline-block;margin:6px;color:#fff;font:14px sans-serif';const c=document.createElement('canvas');c.width=900;c.height=580;c.style.width='580px';NagiIll.draw(c.getContext('2d'),k,u);d.append(k,document.createElement('br'),c);document.body.append(d)});
+document.title='done'</script>
