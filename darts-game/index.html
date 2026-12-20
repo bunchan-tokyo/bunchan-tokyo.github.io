@@ -32,7 +32,7 @@ window.hatchWidget={getState:function(d){try{var v=localStorage.getItem("darts-g
     <button id="sound" type="button">おと ON</button>
     <button id="restart" type="button">もういちど</button>
   </div>
-  <p class="hint">ゆびで ねらって、はなすと なげるよ。まん中ほど てんすうが たかい。きんの ほしに あたると ボーナス！</p>
+  <p class="hint">ゆびで ねらって、はなすと なげるよ。まん中ほど てんすうが たかい。てきに あてると +40てん、きんの ほしは ボーナス！</p>
 </div>
 <style>
   *{box-sizing:border-box}
@@ -54,6 +54,21 @@ var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 var W=360,H=540,TOTAL=10;
 var score=0,best=0,thrown=0,state="play",aim={x:180,y:215},aiming=false;
 var flying=null,stuck=[],popups=[],particles=[],message="まとを ねらってね！",messageUntil=0,soundOn=true,audio=null,combo=0;
+var enemies=[];
+function makeEnemies(){
+  enemies=[
+    {a:-2.35,speed:0.24,color:"#a855f7",dark:"#6b21a8",alive:true,respawnAt:0,seed:0},
+    {a:-0.75,speed:-0.19,color:"#22c55e",dark:"#166534",alive:true,respawnAt:0,seed:2},
+    {a:1.15,speed:0.30,color:"#f97316",dark:"#9a3412",alive:true,respawnAt:0,seed:4}
+  ];
+}
+function enemyPos(e,now){
+  var c=targetCenter(now);
+  return {
+    x:Math.max(38,Math.min(W-38,c.x+Math.cos(e.a)*174)),
+    y:Math.max(74,Math.min(382,c.y+Math.sin(e.a)*174))+Math.sin(now/260+e.seed)*4
+  };
+}
 try{
   var saved=window.hatchWidget&&window.hatchWidget.getState({best:0});
   if(saved&&typeof saved.then==="function"){saved.then(function(v){best=(v&&v.best)||0;hud();});}
@@ -120,19 +135,34 @@ function land(now){
   var c=targetCenter(now),dx=flying.toX-c.x,dy=flying.toY-c.y;
   var d=Math.hypot(dx,dy),pts=ringScore(d);
   var star=starPos(now),starHit=Math.hypot(flying.toX-star.x,flying.toY-star.y)<=30;
-  if(starHit)pts+=50;
-  if(pts>=50){combo++;}else{combo=0;}
+  var enemyHit=null;
+  enemies.forEach(function(e){
+    if(!e.alive)return;
+    var p=enemyPos(e,now);
+    if(Math.hypot(flying.toX-p.x,flying.toY-p.y)<=37)enemyHit=e;
+  });
+  if(enemyHit){pts=40;starHit=false;}
+  else if(starHit)pts+=50;
+  if(pts>=40){combo++;}else{combo=0;}
   var comboBonus=combo>=2?(combo-1)*20:0;
   pts+=comboBonus;
+  var stole=false;
+  if(pts===0&&score>0){pts=-Math.min(10,score);stole=true;}
   score+=pts;thrown++;
-  stuck.push({dx:dx,dy:dy});
-  popups.push({x:flying.toX,y:flying.toY-18,text:pts>0?"+"+pts:"はずれ",life:1.15,color:pts>=100?"#dc2626":"#1d4ed8"});
+  if(enemyHit){
+    enemyHit.alive=false;enemyHit.respawnAt=now+2600;
+  }else{
+    stuck.push({dx:dx,dy:dy});
+  }
+  popups.push({x:flying.toX,y:flying.toY-18,text:pts>0?"+"+pts:(pts<0?String(pts):"はずれ"),life:1.15,color:pts<0?"#dc2626":(pts>=100?"#dc2626":"#1d4ed8")});
   if(pts>0)burst(flying.toX,flying.toY,pts>=100?34:18);
-  if(starHit){say("きんの ほし！ ボーナス +50");beep(1318,0.22,"triangle",0.08);beep(1568,0.25,"triangle",0.07,0.1);}
+  if(enemyHit){say("てきを やっつけた！ +40てん");beep(392,0.16,"square",0.045);beep(784,0.22,"triangle",0.08,0.09);}
+  else if(starHit){say("きんの ほし！ ボーナス +50");beep(1318,0.22,"triangle",0.08);beep(1568,0.25,"triangle",0.07,0.1);}
   else if(d<=23){say("どまん中！ すごい！");beep(1046,0.25,"triangle",0.09);beep(1318,0.3,"triangle",0.08,0.11);}
   else if(pts>=50){say("いいね！ まん中に ちかい！");beep(880,0.18,"triangle",0.07);}
   else if(pts>=20){say("あたった！ そのちょうし！");beep(660,0.15,"triangle",0.06);}
   else if(pts>0){say("あたったよ！ つぎは まん中！");beep(520,0.13,"sine",0.05);}
+  else if(stole){say("てきが てんすうを もっていった！");beep(196,0.2,"sawtooth",0.035);}
   else{say("おしい！ つぎ いこう！");beep(220,0.16,"sine",0.04);}
   if(comboBonus>0)say(combo+"かい つづけて すごい！ ボーナス +"+comboBonus);
   flying=null;
@@ -179,6 +209,39 @@ function drawStar(x,y,r,fill,stroke){
   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
   ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
 }
+function drawEnemy(e,now){
+  if(!e.alive)return;
+  var p=enemyPos(e,now),x=p.x,y=p.y;
+  ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.ellipse(0,27,27,7,0,0,Math.PI*2);ctx.fillStyle="rgba(67,20,7,.20)";ctx.fill();
+  ctx.fillStyle=e.dark;
+  ctx.beginPath();ctx.moveTo(-19,-20);ctx.lineTo(-27,-38);ctx.lineTo(-7,-27);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(19,-20);ctx.lineTo(27,-38);ctx.lineTo(7,-27);ctx.closePath();ctx.fill();
+  var g=ctx.createRadialGradient(-10,-16,5,0,0,36);
+  g.addColorStop(0,"#ffffff");g.addColorStop(0.25,e.color);g.addColorStop(1,e.dark);
+  ctx.beginPath();
+  ctx.moveTo(-30,24);
+  ctx.bezierCurveTo(-34,-8,-20,-30,0,-30);
+  ctx.bezierCurveTo(20,-30,34,-8,30,24);
+  ctx.bezierCurveTo(18,31,-18,31,-30,24);
+  ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=e.dark;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,15,15,10,0,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+  [-12,12].forEach(function(ex){
+    ctx.beginPath();ctx.arc(ex,-8,8,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+    ctx.beginPath();ctx.arc(ex+(ex<0?2:-2),-7,3.6,0,Math.PI*2);ctx.fillStyle="#1e293b";ctx.fill();
+  });
+  ctx.strokeStyle="#1e293b";ctx.lineWidth=2.5;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-20,-19);ctx.lineTo(-6,-14);ctx.moveTo(20,-19);ctx.lineTo(6,-14);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,5,7,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.moveTo(-6,9);ctx.lineTo(-2,9);ctx.lineTo(-4,15);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(3,9);ctx.lineTo(7,9);ctx.lineTo(5,15);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(244,114,182,.65)";
+  ctx.beginPath();ctx.arc(-21,4,5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(21,4,5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
 function drawDart(x,y,scale,angle){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle||0);ctx.scale(scale,scale);
   // きゅうばんダーツ
@@ -213,6 +276,7 @@ function draw(now){
     ctx.fillText("まとが うごいてるよ！",W/2,58);
   }
   drawTarget(now);
+  enemies.forEach(function(e){drawEnemy(e,now);});
   var c=targetCenter(now);
   stuck.forEach(function(s){drawDart(c.x+s.dx,c.y+s.dy,0.72,0);});
   particles.forEach(function(p){
@@ -273,6 +337,10 @@ function draw(now){
 var last=performance.now();
 function loop(now){
   var dt=Math.min(0.033,(now-last)/1000);last=now;
+  enemies.forEach(function(e){
+    if(e.alive){e.a+=e.speed*dt;}
+    else if(now>=e.respawnAt){e.alive=true;e.a=Math.random()*Math.PI*2;}
+  });
   if(flying){
     flying.t+=dt/0.36;
     if(flying.t>=1)land(now);
@@ -314,8 +382,10 @@ document.getElementById("sound").addEventListener("click",function(){
 });
 document.getElementById("restart").addEventListener("click",function(){
   score=0;thrown=0;combo=0;stuck=[];popups=[];particles=[];flying=null;state="play";
+  makeEnemies();
   aim={x:180,y:215};say("まとを ねらってね！");hud();beep(740,0.09,"triangle",0.05);
 });
+makeEnemies();
 hud();say("まとを ねらってね！",2400);
 requestAnimationFrame(loop);
 })();
