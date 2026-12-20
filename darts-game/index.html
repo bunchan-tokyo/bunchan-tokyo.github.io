@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ダーツゲーム</title>
+<meta name="description" content="まとにあてて遊ぶ、子ども向けダーツゲーム。">
+<style>
+:root{--hatch-widget-bg:#fff7ed;--hatch-widget-surface:#ffffff;--hatch-widget-surface-muted:#ffedd5;--hatch-widget-text:#431407;--hatch-widget-muted:#7c4a2d;--hatch-widget-border:#fed7aa;--hatch-widget-accent:#ea580c;--hatch-widget-on-accent:#fff;--hatch-widget-focus:#fb923c;--hatch-widget-shadow:0 18px 50px rgba(124,45,18,.18)}
+@media (prefers-color-scheme:dark){:root{--hatch-widget-bg:#1c1007;--hatch-widget-surface:#2b1a0d;--hatch-widget-surface-muted:#3d2412;--hatch-widget-text:#fff7ed;--hatch-widget-muted:#fdba74;--hatch-widget-border:#7c2d12;--hatch-widget-accent:#fb923c;--hatch-widget-on-accent:#431407}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;padding:18px 12px 28px;background:radial-gradient(900px 600px at 50% -10%,#f59e0b44,transparent),var(--hatch-widget-bg);color:var(--hatch-widget-text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:460px;margin:0 auto}h1{margin:2px 0 4px;font-size:30px;text-align:center}
+.lead{margin:0 0 14px;text-align:center;color:var(--hatch-widget-muted);font-size:15px;line-height:1.6}
+.wrap{box-shadow:var(--hatch-widget-shadow)}footer{margin-top:14px;text-align:center;color:var(--hatch-widget-muted);font-size:12px;line-height:1.6}
+</style>
+<script>
+window.hatchWidget={getState:function(d){try{var v=localStorage.getItem("darts-game-best");return{best:v?Number(v)||0:(d&&d.best)||0};}catch(e){return d||{best:0};}},setState:function(s){try{if(s&&typeof s.best==="number")localStorage.setItem("darts-game-best",String(s.best));}catch(e){}}};
+</script>
+</head>
+<body><main>
+<h1>ダーツゲーム</h1>
+<p class="lead">ゆびで ねらって、はなすと なげるよ。<br>10ぽんで なんてん とれるかな？</p>
+<div class="wrap">
+  <div class="hud">
+    <div><span>てんすう</span><b id="score">0</b></div>
+    <div><span>のこり</span><b id="left">10ぽん</b></div>
+    <div><span>いちばん</span><b id="best">0</b></div>
+  </div>
+  <canvas id="cv" width="360" height="540" aria-label="ダーツゲーム"></canvas>
+  <div class="controls">
+    <button id="sound" type="button">おと ON</button>
+    <button id="restart" type="button">もういちど</button>
+  </div>
+  <p class="hint">ゆびで ねらって、はなすと なげるよ。まん中ほど てんすうが たかい。きんの ほしに あたると ボーナス！</p>
+</div>
+<style>
+  *{box-sizing:border-box}
+  .wrap{font-family:inherit;color:var(--hatch-widget-text);background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:18px;padding:10px;max-width:420px;margin:0 auto}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-bottom:8px}
+  .hud div{background:var(--hatch-widget-surface-muted);border:1px solid var(--hatch-widget-border);border-radius:10px;padding:6px 2px}
+  .hud span{display:block;font-size:11px;color:var(--hatch-widget-muted)}
+  .hud b{font-size:20px;line-height:1.15}
+  canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;cursor:pointer;background:#fef3c7}
+  .controls{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:9px}
+  button{font:inherit;font-weight:700;font-size:16px;color:var(--hatch-widget-text);background:var(--hatch-widget-surface-muted);border:1px solid var(--hatch-widget-border);border-radius:11px;padding:10px 14px;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .hint{margin:8px 2px 0;font-size:13px;line-height:1.55;color:var(--hatch-widget-muted)}
+</style>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var W=360,H=540,TOTAL=10;
+var score=0,best=0,thrown=0,state="play",aim={x:180,y:215},aiming=false;
+var flying=null,stuck=[],popups=[],particles=[],message="まとを ねらってね！",messageUntil=0,soundOn=true,audio=null,combo=0;
+try{
+  var saved=window.hatchWidget&&window.hatchWidget.getState({best:0});
+  if(saved&&typeof saved.then==="function"){saved.then(function(v){best=(v&&v.best)||0;hud();});}
+  else if(saved){best=saved.best||0;}
+}catch(e){}
+window.addEventListener("hatch-widget-state",function(e){
+  var v=e.detail&&e.detail.state;if(v&&typeof v.best==="number"){best=Math.max(best,v.best);hud();}
+});
+function saveBest(){try{window.hatchWidget&&window.hatchWidget.setState({best:best});}catch(e){}}
+function hud(){
+  document.getElementById("score").textContent=score;
+  document.getElementById("left").textContent=Math.max(0,TOTAL-thrown)+"ぽん";
+  document.getElementById("best").textContent=Math.max(best,score);
+}
+function beep(freq,dur,type,vol,delay){
+  if(!soundOn)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==="suspended")audio.resume();
+    var t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.12));
+    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+(dur||0.12));
+  }catch(e){}
+}
+function targetCenter(now){
+  var move=thrown>=5?Math.sin(now/900)*30:0;
+  return {x:180+move,y:212};
+}
+function sway(now){
+  var amp=15+thrown*2.2,speed=1.5+thrown*0.13;
+  return {x:Math.sin(now/1000*speed*2.1)*amp,y:Math.cos(now/1000*speed*1.7)*amp*0.72};
+}
+function starPos(now){
+  var c=targetCenter(now),a=now/1400;
+  return {x:c.x+Math.cos(a)*96,y:c.y+Math.sin(a)*96};
+}
+function say(text,ms){message=text;messageUntil=performance.now()+(ms||1700);}
+function burst(x,y,n){
+  var cols=["#f43f5e","#f59e0b","#22c55e","#3b82f6","#a855f7"];
+  for(var i=0;i<(n||18);i++){
+    var a=Math.random()*Math.PI*2,s=50+Math.random()*150;
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-70,life:0.7,color:cols[i%cols.length],r:2.5+Math.random()*3.5});
+  }
+}
+function ringScore(d){
+  if(d<=23)return 100;
+  if(d<=50)return 50;
+  if(d<=80)return 30;
+  if(d<=112)return 20;
+  if(d<=150)return 10;
+  return 0;
+}
+function throwDart(now){
+  if(state!=="play"||flying||thrown>=TOTAL)return;
+  var s=sway(now);
+  var hx=aim.x+s.x+(Math.random()-0.5)*10;
+  var hy=aim.y+s.y+(Math.random()-0.5)*10;
+  flying={t:0,fromX:180,fromY:512,toX:hx,toY:hy};
+  beep(520,0.12,"sine",0.035);
+}
+function land(now){
+  var c=targetCenter(now),dx=flying.toX-c.x,dy=flying.toY-c.y;
+  var d=Math.hypot(dx,dy),pts=ringScore(d);
+  var star=starPos(now),starHit=Math.hypot(flying.toX-star.x,flying.toY-star.y)<=30;
+  if(starHit)pts+=50;
+  if(pts>=50){combo++;}else{combo=0;}
+  var comboBonus=combo>=2?(combo-1)*20:0;
+  pts+=comboBonus;
+  score+=pts;thrown++;
+  stuck.push({dx:dx,dy:dy});
+  popups.push({x:flying.toX,y:flying.toY-18,text:pts>0?"+"+pts:"はずれ",life:1.15,color:pts>=100?"#dc2626":"#1d4ed8"});
+  if(pts>0)burst(flying.toX,flying.toY,pts>=100?34:18);
+  if(starHit){say("きんの ほし！ ボーナス +50");beep(1318,0.22,"triangle",0.08);beep(1568,0.25,"triangle",0.07,0.1);}
+  else if(d<=23){say("どまん中！ すごい！");beep(1046,0.25,"triangle",0.09);beep(1318,0.3,"triangle",0.08,0.11);}
+  else if(pts>=50){say("いいね！ まん中に ちかい！");beep(880,0.18,"triangle",0.07);}
+  else if(pts>=20){say("あたった！ そのちょうし！");beep(660,0.15,"triangle",0.06);}
+  else if(pts>0){say("あたったよ！ つぎは まん中！");beep(520,0.13,"sine",0.05);}
+  else{say("おしい！ つぎ いこう！");beep(220,0.16,"sine",0.04);}
+  if(comboBonus>0)say(combo+"かい つづけて すごい！ ボーナス +"+comboBonus);
+  flying=null;
+  if(score>best){best=score;saveBest();}
+  if(thrown>=TOTAL){
+    state="done";
+    setTimeout(function(){
+      burst(90,150,36);burst(270,150,36);burst(180,90,40);
+      beep(784,0.2,"triangle",0.08);beep(988,0.2,"triangle",0.08,0.14);beep(1175,0.35,"triangle",0.09,0.28);
+    },450);
+  }
+  hud();
+}
+function drawTarget(now){
+  var c=targetCenter(now);
+  ctx.save();
+  ctx.beginPath();ctx.arc(c.x,c.y+8,158,0,Math.PI*2);ctx.fillStyle="rgba(120,53,15,.25)";ctx.fill();
+  var rings=[
+    [150,"#2563eb"],[112,"#ffffff"],[80,"#ef4444"],[50,"#ffffff"],[23,"#facc15"]
+  ];
+  rings.forEach(function(r){
+    ctx.beginPath();ctx.arc(c.x,c.y,r[0],0,Math.PI*2);ctx.fillStyle=r[1];ctx.fill();
+    ctx.strokeStyle="rgba(30,41,59,.35)";ctx.lineWidth=2;ctx.stroke();
+  });
+  ctx.beginPath();ctx.arc(c.x,c.y,9,0,Math.PI*2);ctx.fillStyle="#dc2626";ctx.fill();
+  ctx.fillStyle="#1e293b";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+  ctx.fillText("100",c.x,c.y-31);
+  ctx.fillText("50",c.x,c.y-62);
+  ctx.fillText("30",c.x,c.y-94);
+  ctx.fillText("20",c.x,c.y-126);
+  ctx.fillText("10",c.x,c.y+145);
+  // きんのほし
+  var st=starPos(now);
+  drawStar(st.x,st.y,19,"#fbbf24","#b45309");
+  ctx.restore();
+}
+function drawStar(x,y,r,fill,stroke){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.48:r;
+    var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  }
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
+}
+function drawDart(x,y,scale,angle){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle||0);ctx.scale(scale,scale);
+  // きゅうばんダーツ
+  ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fillStyle="#ef4444";ctx.fill();
+  ctx.strokeStyle="#991b1b";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fillStyle="#fecaca";ctx.fill();
+  ctx.strokeStyle="#334155";ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(7,7);ctx.lineTo(34,34);ctx.stroke();
+  ctx.fillStyle="#22c55e";
+  ctx.beginPath();ctx.moveTo(30,24);ctx.lineTo(52,34);ctx.lineTo(38,42);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#3b82f6";
+  ctx.beginPath();ctx.moveTo(24,30);ctx.lineTo(34,52);ctx.lineTo(42,38);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function rank(){
+  if(score>=650)return "ダーツ名人！";
+  if(score>=450)return "ダーツ博士！";
+  if(score>=300)return "なかなか やるね！";
+  if(score>=150)return "いい ちょうし！";
+  return "れんしゅうで もっと うまくなるよ！";
+}
+function draw(now){
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#fef9c3");g.addColorStop(0.62,"#ffedd5");g.addColorStop(1,"#dbeafe");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(245,158,11,.20)";
+  for(var i=0;i<18;i++){ctx.beginPath();ctx.arc((i*67)%W,(i*113)%H,9+(i%3)*5,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle="#7c2d12";ctx.font="bold 24px sans-serif";ctx.textAlign="center";
+  ctx.fillText("まとに あてよう！",W/2,36);
+  if(thrown>=5&&state==="play"){
+    ctx.fillStyle="#9a3412";ctx.font="bold 14px sans-serif";
+    ctx.fillText("まとが うごいてるよ！",W/2,58);
+  }
+  drawTarget(now);
+  var c=targetCenter(now);
+  stuck.forEach(function(s){drawDart(c.x+s.dx,c.y+s.dy,0.72,0);});
+  particles.forEach(function(p){
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.globalAlpha=Math.max(0,p.life*1.5);ctx.fillStyle=p.color;ctx.fill();ctx.globalAlpha=1;
+  });
+  if(state==="play"&&!flying){
+    var s=sway(now),x=aim.x+s.x,y=aim.y+s.y;
+    ctx.save();ctx.strokeStyle="#dc2626";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x-27,y);ctx.lineTo(x-9,y);ctx.moveTo(x+9,y);ctx.lineTo(x+27,y);
+    ctx.moveTo(x,y-27);ctx.lineTo(x,y-9);ctx.moveTo(x,y+9);ctx.lineTo(x,y+27);
+    ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle="#dc2626";ctx.fill();
+    ctx.restore();
+    drawDart(180,500,1.05,0);
+    ctx.fillStyle="#334155";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText(aiming?"はなすと なげるよ！":"ゆびで おして ねらってね",W/2,532);
+  }
+  if(flying){
+    var t=Math.min(1,flying.t),e=1-Math.pow(1-t,2);
+    var x=flying.fromX+(flying.toX-flying.fromX)*e;
+    var y=flying.fromY+(flying.toY-flying.fromY)*e-Math.sin(t*Math.PI)*36;
+    drawDart(x,y,1.15-e*0.43,-0.25*(1-e));
+  }
+  popups.forEach(function(p){
+    ctx.save();ctx.globalAlpha=Math.min(1,p.life);
+    ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+    ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.strokeText(p.text,p.x,p.y);
+    ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y);ctx.restore();
+  });
+  if(message&&now<messageUntil&&state==="play"){
+    ctx.save();ctx.font="bold 19px sans-serif";ctx.textAlign="center";
+    var tw=ctx.measureText(message).width+30;
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.beginPath();ctx.roundRect((W-tw)/2,392,tw,40,14);ctx.fill();
+    ctx.strokeStyle="#fdba74";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#7c2d12";ctx.fillText(message,W/2,418);
+    ctx.restore();
+  }
+  if(state==="done"){
+    ctx.fillStyle="rgba(255,251,235,.88)";ctx.fillRect(0,0,W,H);
+    drawStar(70,112,28,"#fbbf24","#b45309");
+    drawStar(290,112,28,"#fbbf24","#b45309");
+    drawStar(180,78,36,"#facc15","#b45309");
+    ctx.fillStyle="#7c2d12";ctx.textAlign="center";
+    ctx.font="bold 34px sans-serif";ctx.fillText("おわり！",W/2,190);
+    ctx.font="bold 24px sans-serif";ctx.fillText(rank(),W/2,238);
+    ctx.font="bold 54px sans-serif";ctx.fillStyle="#dc2626";
+    ctx.fillText(score+"てん",W/2,310);
+    ctx.font="bold 18px sans-serif";ctx.fillStyle="#475569";
+    ctx.fillText("いちばん いい てんすう："+Math.max(best,score)+"てん",W/2,352);
+    ctx.font="16px sans-serif";
+    ctx.fillText("下の「もういちど」で あそべるよ",W/2,396);
+  }
+}
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(0.033,(now-last)/1000);last=now;
+  if(flying){
+    flying.t+=dt/0.36;
+    if(flying.t>=1)land(now);
+  }
+  particles=particles.filter(function(p){
+    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=330*dt;return p.life>0;
+  });
+  popups=popups.filter(function(p){p.life-=dt;p.y-=34*dt;return p.life>0;});
+  draw(now);
+  requestAnimationFrame(loop);
+}
+function pointerPos(e){
+  var rect=cv.getBoundingClientRect();
+  return {x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};
+}
+function setAim(p){
+  aim.x=Math.max(18,Math.min(W-18,p.x));
+  aim.y=Math.max(52,Math.min(392,p.y));
+}
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  if(state!=="play"||flying)return;
+  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  aiming=true;setAim(pointerPos(e));
+});
+cv.addEventListener("pointermove",function(e){
+  if(aiming)setAim(pointerPos(e));
+  else if(e.pointerType==="mouse"&&state==="play"&&!flying)setAim(pointerPos(e));
+});
+cv.addEventListener("pointerup",function(e){
+  e.preventDefault();
+  if(aiming){setAim(pointerPos(e));throwDart(performance.now());}
+  aiming=false;
+});
+cv.addEventListener("pointercancel",function(){aiming=false;});
+document.getElementById("sound").addEventListener("click",function(){
+  soundOn=!soundOn;this.textContent=soundOn?"おと ON":"おと OFF";
+  if(soundOn)beep(880,0.08,"sine",0.04);
+});
+document.getElementById("restart").addEventListener("click",function(){
+  score=0;thrown=0;combo=0;stuck=[];popups=[];particles=[];flying=null;state="play";
+  aim={x:180,y:215};say("まとを ねらってね！");hud();beep(740,0.09,"triangle",0.05);
+});
+hud();say("まとを ねらってね！",2400);
+requestAnimationFrame(loop);
+})();
+</script>
+
+<footer>いちばん いい てんすうは、このブラウザに ほぞんされます。</footer>
+</main></body></html>
