@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>約束ループ泡パズル</title>
+<meta name="description" content="約束を守ると天井が上がる、泡を3つ揃えて消すパズルゲーム。">
+<style>
+:root{
+  --hatch-widget-bg:#eef2ff; --hatch-widget-surface:#ffffff; --hatch-widget-surface-muted:#eef2ff;
+  --hatch-widget-text:#172033; --hatch-widget-muted:#5b6b82; --hatch-widget-border:#cbd5e1;
+  --hatch-widget-accent:#4f46e5; --hatch-widget-on-accent:#ffffff; --hatch-widget-focus:#818cf8;
+  --hatch-widget-shadow:0 18px 50px rgba(30,41,82,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --hatch-widget-bg:#0b1026; --hatch-widget-surface:#151c3a; --hatch-widget-surface-muted:#1d2750;
+    --hatch-widget-text:#f1f5ff; --hatch-widget-muted:#a9b6d3; --hatch-widget-border:#33406e;
+    --hatch-widget-accent:#818cf8; --hatch-widget-on-accent:#111827;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;padding:18px 12px 28px;background:radial-gradient(900px 600px at 50% -10%,#6366f155,transparent),var(--hatch-widget-bg);color:var(--hatch-widget-text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:460px;margin:0 auto}
+h1{margin:2px 0 4px;font-size:28px;letter-spacing:.02em;text-align:center}
+.lead{margin:0 0 14px;text-align:center;color:var(--hatch-widget-muted);font-size:14px;line-height:1.6}
+.wrap{box-shadow:var(--hatch-widget-shadow)}
+footer{margin-top:14px;text-align:center;color:var(--hatch-widget-muted);font-size:12px;line-height:1.6}
+</style>
+<script>
+window.hatchWidget={
+  getState:function(d){try{var v=localStorage.getItem("awa-puzzle-best");return {best:v?Number(v)||0:(d&&d.best)||0};}catch(e){return d||{best:0};}},
+  setState:function(s){try{if(s&&typeof s.best==="number")localStorage.setItem("awa-puzzle-best",String(s.best));}catch(e){}}
+};
+</script>
+</head>
+<body>
+<main>
+<h1>約束ループ泡パズル</h1>
+<p class="lead">約束を守ると天井が上がって虹泡がもらえる。<br>守れないと天井が下がる泡パズル。</p>
+<div class="wrap">
+  <div class="hud">
+    <div><span>SCORE</span><b id="score">0</b></div>
+    <div><span>BEST</span><b id="best">0</b></div>
+    <div><span>LEVEL</span><b id="level">1</b></div>
+    <div><span>天井まで</span><b id="drop">8発</b></div>
+  </div>
+  <div class="quest">
+    <div class="qtext" id="questText">約束を準備中…</div>
+    <div class="qbar"><i id="questBar"></i></div>
+    <div class="qsub">達成で天井が1段上がって、次が虹泡（万能）になる。失敗で天井が1段下がる。</div>
+  </div>
+  <canvas id="cv" width="360" height="540" aria-label="泡パズルゲーム"></canvas>
+  <div class="controls">
+    <button id="swap" type="button">次と交換</button>
+    <button id="sound" type="button">音 ON</button>
+    <button id="restart" type="button">リスタート</button>
+  </div>
+  <p class="hint">ドラッグで狙って、離すと発射。壁で跳ね返る。同じ色を3つ以上くっつけると消えるで。</p>
+</div>
+<style>
+  *{box-sizing:border-box}
+  .wrap{font-family:inherit;color:var(--hatch-widget-text);background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:18px;padding:10px;max-width:420px;margin:0 auto}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:8px}
+  .hud div{background:var(--hatch-widget-surface-muted);border:1px solid var(--hatch-widget-border);border-radius:10px;padding:5px 2px}
+  .hud span{display:block;font-size:10px;letter-spacing:.08em;color:var(--hatch-widget-muted)}
+  .hud b{font-size:17px;line-height:1.15}
+  .quest{border:1px solid var(--hatch-widget-border);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--hatch-widget-surface-muted)}
+  .qtext{font-weight:700;font-size:15px}
+  .qbar{height:8px;border-radius:99px;background:var(--hatch-widget-border);overflow:hidden;margin:6px 0 5px}
+  .qbar i{display:block;height:100%;width:0;background:var(--hatch-widget-accent);border-radius:99px;transition:width .25s}
+  .qsub{font-size:11.5px;color:var(--hatch-widget-muted);line-height:1.45}
+  canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;cursor:pointer;background:#141b3d}
+  .controls{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:9px}
+  button{font:inherit;font-weight:700;color:var(--hatch-widget-text);background:var(--hatch-widget-surface-muted);border:1px solid var(--hatch-widget-border);border-radius:11px;padding:9px 10px;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .hint{margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:var(--hatch-widget-muted)}
+</style>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var W=360,H=540,R=21,ROWH=R*1.7320508,LEFT=12,MAXR=16,DEAD=452,SX=180,SY=494;
+var COLORS=[
+ {name:"赤",main:"#f43f5e",light:"#fda4af",dark:"#9f1239"},
+ {name:"黄",main:"#facc15",light:"#fef08a",dark:"#a16207"},
+ {name:"緑",main:"#22c55e",light:"#86efac",dark:"#166534"},
+ {name:"青",main:"#3b82f6",light:"#93c5fd",dark:"#1e40af"},
+ {name:"紫",main:"#a855f7",light:"#d8b4fe",dark:"#6b21a8"}
+];
+var board=[],descent=0,level=1,score=0,best=0,angle=0,current=0,next=1,flying=null;
+var state="play",shotsUntilDrop=8,particles=[],falling=[],message="",messageUntil=0,clearAt=0,soundOn=true,audio=null;
+var quest={color:0,need:6,got:0,shots:4};
+
+try{
+  var saved=window.hatchWidget&&window.hatchWidget.getState({best:0});
+  if(saved&&typeof saved.then==="function"){saved.then(function(v){best=(v&&v.best)||0;hud();});}
+  else if(saved){best=saved.best||0;}
+}catch(e){}
+window.addEventListener("hatch-widget-state",function(e){
+  var v=e.detail&&e.detail.state; if(v&&typeof v.best==="number"){best=Math.max(best,v.best);hud();}
+});
+function saveBest(){try{window.hatchWidget&&window.hatchWidget.setState({best:best});}catch(e){}}
+
+function colsInRow(r){return r%2?7:8;}
+function cx(c,r){return LEFT+R+c*2*R+(r%2?R:0);}
+function topY(){return 16+descent*ROWH;}
+function cy(c,r){return topY()+R+r*ROWH;}
+function inside(c,r){return r>=0&&r<MAXR&&c>=0&&c<colsInRow(r);}
+function neighbors(c,r){
+  var d=(r%2)?[[0,-1],[1,-1],[0,1],[1,1],[-1,0],[1,0]]:[[-1,-1],[0,-1],[-1,1],[0,1],[-1,0],[1,0]];
+  var out=[];for(var i=0;i<d.length;i++){var nc=c+d[i][0],nr=r+d[i][1];if(inside(nc,nr))out.push([nc,nr]);}return out;
+}
+function paletteCount(){return Math.min(5,4+Math.floor((level-1)/2));}
+function presentColors(){
+  var seen={},out=[];
+  for(var r=0;r<MAXR;r++)for(var c=0;c<8;c++){var v=board[r]&&board[r][c];if(v!==null&&v!==undefined&&!seen[v]){seen[v]=1;out.push(v);}}
+  return out;
+}
+function randomBubble(){
+  var p=presentColors();
+  if(p.length)return p[Math.floor(Math.random()*p.length)];
+  return Math.floor(Math.random()*paletteCount());
+}
+function emptyBoard(){board=[];for(var r=0;r<MAXR;r++){var row=[];for(var c=0;c<8;c++)row.push(null);board.push(row);}}
+function makeBoard(){
+  emptyBoard();descent=0;shotsUntilDrop=Math.max(5,9-level);
+  var rows=Math.min(8,5+level-1),n=paletteCount();
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<colsInRow(r);c++){
+      var v,tries=0;
+      do{
+        v=Math.floor(Math.random()*n);tries++;
+        var bad=(c>=2&&board[r][c-1]===v&&board[r][c-2]===v);
+        if(r>0){var up=neighbors(c,r).filter(function(p){return p[1]===r-1&&board[p[1]][p[0]]===v;});if(up.length>=2)bad=true;}
+      }while(bad&&tries<12);
+      board[r][c]=v;
+    }
+  }
+  current=randomBubble();next=randomBubble();flying=null;particles=[];falling=[];state="play";
+  newQuest();hud();
+}
+function newQuest(){
+  var counts=[0,0,0,0,0],r,c,v;
+  for(r=0;r<MAXR;r++)for(c=0;c<8;c++){v=board[r][c];if(v!==null)counts[v]++;}
+  var max=Math.max.apply(null,counts);
+  var cand=[];counts.forEach(function(x,i){if(x===max&&x>0)cand.push(i);});
+  var color=cand.length?cand[Math.floor(Math.random()*cand.length)]:0;
+  var need=Math.min(8,Math.max(5,Math.round(max*0.55)));
+  quest={color:color,need:need,got:0,shots:need>=8?5:4};
+}
+function say(text,ms){message=text;messageUntil=performance.now()+(ms||1800);}
+function beep(freq,dur,type,vol){
+  if(!soundOn)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==="suspended")audio.resume();
+    var o=audio.createOscillator(),g=audio.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+(dur||0.12));
+    o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(dur||0.12));
+  }catch(e){}
+}
+function hud(){
+  document.getElementById("score").textContent=score;
+  document.getElementById("best").textContent=Math.max(best,score);
+  document.getElementById("level").textContent=level;
+  document.getElementById("drop").textContent=shotsUntilDrop+"発";
+  var q=COLORS[quest.color];
+  document.getElementById("questText").textContent="約束："+q.name+"を あと"+quest.shots+"手で "+quest.need+"個消す（"+Math.min(quest.got,quest.need)+"/"+quest.need+"）";
+  document.getElementById("questBar").style.width=Math.min(100,quest.got/quest.need*100)+"%";
+}
+function flood(c,r,color){
+  var seen={},stack=[[c,r]],out=[];
+  while(stack.length){
+    var p=stack.pop(),k=p[0]+","+p[1];
+    if(seen[k]||board[p[1]][p[0]]!==color)continue;
+    seen[k]=1;out.push(p);
+    neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});
+  }
+  return out;
+}
+function burst(x,y,color,n){
+  for(var i=0;i<(n||10);i++){
+    var a=Math.random()*Math.PI*2,s=40+Math.random()*130;
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:0.55,color:color,r:2+Math.random()*3});
+  }
+}
+function settle(fx,fy,color){
+  var bestCell=null,bestD=1e18,r,c;
+  for(r=0;r<MAXR;r++)for(c=0;c<colsInRow(r);c++){
+    if(board[r][c]!==null)continue;
+    var anchored=(r===0)||neighbors(c,r).some(function(p){return board[p[1]][p[0]]!==null;});
+    if(!anchored)continue;
+    var dx=cx(c,r)-fx,dy=cy(c,r)-fy,d=dx*dx+dy*dy;
+    if(d<bestD){bestD=d;bestCell=[c,r];}
+  }
+  if(!bestCell){gameOver();return;}
+  c=bestCell[0];r=bestCell[1];
+  if(color===-1){
+    var counts={},seenColor=null,bestSize=-1;
+    neighbors(c,r).forEach(function(p){var v=board[p[1]][p[0]];if(v!==null)counts[v]=1;});
+    Object.keys(counts).forEach(function(k){
+      board[r][c]=Number(k);
+      var size=flood(c,r,Number(k)).length;
+      if(size>bestSize){bestSize=size;seenColor=Number(k);}
+    });
+    if(seenColor===null){
+      var pc=presentColors();seenColor=pc.length?pc[0]:0;
+    }
+    color=seenColor;
+    say("虹泡が"+COLORS[color].name+"になった！");
+    beep(880,0.16,"triangle",0.07);
+  }
+  board[r][c]=color;
+  var removedQuest=0,group=flood(c,r,color);
+  if(group.length>=3){
+    group.forEach(function(p){
+      burst(cx(p[0],p[1]),cy(p[0],p[1]),color,9);
+      if(color===quest.color)removedQuest++;
+      board[p[1]][p[0]]=null;
+    });
+    score+=group.length*10+Math.max(0,group.length-3)*10;
+    beep(520+group.length*45,0.15,"triangle",0.08);
+    // 天井につながっていない泡を落とす
+    var keep={},stack=[];
+    for(c=0;c<colsInRow(0);c++)if(board[0][c]!==null)stack.push([c,0]);
+    while(stack.length){
+      var p=stack.pop(),k=p[0]+","+p[1];
+      if(keep[k]||board[p[1]][p[0]]===null)continue;
+      keep[k]=1;
+      neighbors(p[0],p[1]).forEach(function(n){stack.push(n);});
+    }
+    var dropped=0;
+    for(var rr=0;rr<MAXR;rr++)for(var cc=0;cc<8;cc++){
+      var v=board[rr][cc];
+      if(v!==null&&!keep[cc+","+rr]){
+        falling.push({x:cx(cc,rr),y:cy(cc,rr),vy:30,color:v});
+        if(v===quest.color)removedQuest++;
+        board[rr][cc]=null;dropped++;
+      }
+    }
+    if(dropped){score+=dropped*20;say(dropped+"個まとめて落ちた！ +"+(dropped*20));beep(980,0.2,"sine",0.07);}
+  }else{
+    beep(180,0.09,"sine",0.045);
+  }
+  quest.got+=removedQuest;
+  if(score>best){best=score;saveBest();}
+
+  if(presentColors().length===0){
+    var bonus=500+level*100;score+=bonus;
+    if(score>best){best=score;saveBest();}
+    state="clear";clearAt=performance.now()+1500;
+    say("クリア！ ボーナス +"+bonus,1500);beep(1046,0.3,"triangle",0.08);
+    hud();return;
+  }
+
+  var questMsg="";
+  if(quest.got>=quest.need){
+    descent=Math.max(0,descent-1);
+    next=-1;
+    questMsg="約束達成！ 天井が上がって次は虹泡";
+    beep(1174,0.25,"triangle",0.08);
+    newQuest();
+  }else{
+    quest.shots--;
+    if(quest.shots<=0){
+      descent++;
+      questMsg="約束失敗… 天井が1段下がった";
+      beep(140,0.25,"sawtooth",0.04);
+      newQuest();
+    }
+  }
+  shotsUntilDrop--;
+  if(shotsUntilDrop<=0){
+    descent++;shotsUntilDrop=Math.max(5,9-level);
+    if(!questMsg)questMsg="天井が1段下がった";
+  }
+  if(questMsg)say(questMsg,2100);
+
+  current=next;next=randomBubble();
+  var present=presentColors();
+  if(current!==-1&&present.indexOf(current)<0)current=randomBubble();
+  if(next!==-1&&present.indexOf(next)<0)next=randomBubble();
+
+  for(var r2=0;r2<MAXR;r2++)for(var c2=0;c2<8;c2++){
+    if(board[r2][c2]!==null&&cy(c2,r2)+R>DEAD){gameOver();hud();return;}
+  }
+  hud();
+}
+function gameOver(){
+  state="over";flying=null;
+  if(score>best){best=score;saveBest();}
+  say("ゲームオーバー",2500);beep(110,0.4,"sawtooth",0.05);hud();
+}
+function shoot(){
+  if(state!=="play"||flying)return;
+  var sp=760;
+  flying={x:SX,y:SY-26,vx:Math.sin(angle)*sp,vy:-Math.cos(angle)*sp,color:current};
+  beep(660,0.07,"sine",0.04);
+}
+function stepFlying(dt){
+  if(!flying)return;
+  var dist=Math.hypot(flying.vx,flying.vy)*dt,steps=Math.max(1,Math.ceil(dist/5)),sdt=dt/steps;
+  for(var i=0;i<steps;i++){
+    flying.x+=flying.vx*sdt;flying.y+=flying.vy*sdt;
+    if(flying.x<R+3){flying.x=R+3;flying.vx=Math.abs(flying.vx);beep(440,0.04,"sine",0.025);}
+    if(flying.x>W-R-3){flying.x=W-R-3;flying.vx=-Math.abs(flying.vx);beep(440,0.04,"sine",0.025);}
+    var hit=flying.y<=topY()+R;
+    if(!hit){
+      outer:
+      for(var r=0;r<MAXR;r++)for(var c=0;c<8;c++){
+        if(board[r][c]===null)continue;
+        var dx=flying.x-cx(c,r),dy=flying.y-cy(c,r);
+        if(dx*dx+dy*dy<(2*R-4)*(2*R-4)){hit=true;break outer;}
+      }
+    }
+    if(hit){
+      var fx=flying.x,fy=flying.y,col=flying.color;
+      flying=null;settle(fx,fy,col);return;
+    }
+  }
+}
+function drawBubble(x,y,r,color,alpha){
+  ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;
+  if(color===-1){
+    var cols=["#f43f5e","#f59e0b","#facc15","#22c55e","#3b82f6","#a855f7"];
+    for(var i=0;i<6;i++){
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.arc(x,y,r,i*Math.PI/3,(i+1)*Math.PI/3);ctx.closePath();
+      ctx.fillStyle=cols[i];ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;ctx.stroke();
+    drawStar(x,y,r*0.42,"#fff");
+  }else{
+    var col=COLORS[color];
+    var g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.15,x,y,r);
+    g.addColorStop(0,col.light);g.addColorStop(0.45,col.main);g.addColorStop(1,col.dark);
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(x-r*0.36,y-r*0.42,r*0.28,r*0.16,-0.6,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,.75)";ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.88)";ctx.fillStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.2;
+    var s=r*0.34;
+    ctx.beginPath();
+    if(color===0){ctx.arc(x,y,s*0.72,0,Math.PI*2);ctx.stroke();}
+    else if(color===1){ctx.moveTo(x,y-s);ctx.lineTo(x+s,y+s*0.8);ctx.lineTo(x-s,y+s*0.8);ctx.closePath();ctx.stroke();}
+    else if(color===2){ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();ctx.stroke();}
+    else if(color===3){ctx.moveTo(x-s,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y-s);ctx.lineTo(x,y+s);ctx.stroke();}
+    else{drawStar(x,y,s,"rgba(255,255,255,.92)");}
+  }
+  ctx.restore();
+}
+function drawStar(x,y,r,fill){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;
+    var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  }
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+}
+function drawGuide(){
+  if(state!=="play"||flying)return;
+  var x=SX,y=SY-26,vx=Math.sin(angle),vy=-Math.cos(angle);
+  ctx.save();
+  for(var d=34;d<300;d+=17){
+    var steps=17;
+    for(var i=0;i<steps;i++){
+      x+=vx;y+=vy;
+      if(x<R+3){x=R+3;vx=Math.abs(vx);}
+      if(x>W-R-3){x=W-R-3;vx=-Math.abs(vx);}
+    }
+    if(y<topY()+R)break;
+    var blocked=false;
+    for(var r=0;r<MAXR&&!blocked;r++)for(var c=0;c<8;c++){
+      if(board[r][c]===null)continue;
+      var dx=x-cx(c,r),dy=y-cy(c,r);
+      if(dx*dx+dy*dy<(2*R)*(2*R)){blocked=true;break;}
+    }
+    ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,"+(0.75-d/520)+")";ctx.fill();
+    if(blocked)break;
+  }
+  ctx.restore();
+}
+function draw(now){
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#1e2a63");g.addColorStop(0.65,"#141b3d");g.addColorStop(1,"#0d1230");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(255,255,255,.16)";
+  for(var i=0;i<42;i++){var px=(i*83)%W,py=(i*137)%H;ctx.fillRect(px,py,2,2);}
+  // 天井
+  ctx.fillStyle="#475569";ctx.fillRect(0,Math.max(0,topY()-16),W,16);
+  ctx.fillStyle="#94a3b8";
+  for(var x=4;x<W;x+=24)ctx.fillRect(x,Math.max(0,topY()-16),12,5);
+  // デッドライン
+  ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle="rgba(244,63,94,.9)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,DEAD);ctx.lineTo(W,DEAD);ctx.stroke();ctx.restore();
+  ctx.fillStyle="rgba(253,164,175,.95)";ctx.font="bold 11px sans-serif";ctx.textAlign="left";
+  ctx.fillText("ここを越えたら終了",8,DEAD-6);
+
+  drawGuide();
+  for(var r=0;r<MAXR;r++)for(var c=0;c<8;c++){
+    var v=board[r][c];if(v!==null)drawBubble(cx(c,r),cy(c,r),R-1,v);
+  }
+  falling.forEach(function(f){drawBubble(f.x,f.y,R-1,f.color,0.95);});
+  particles.forEach(function(p){
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=COLORS[p.color].main;ctx.globalAlpha=Math.max(0,p.life*1.6);ctx.fill();ctx.globalAlpha=1;
+  });
+  // 砲台
+  ctx.save();ctx.translate(SX,SY);ctx.rotate(angle);
+  ctx.fillStyle="#334155";ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(-11,-38,22,42,8);ctx.fill();ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();ctx.arc(SX,SY+12,34,Math.PI,0);ctx.closePath();
+  ctx.fillStyle="#1e293b";ctx.fill();ctx.strokeStyle="#94a3b8";ctx.stroke();
+  if(state==="play"&&!flying)drawBubble(SX,SY-26,R-1,current);
+  if(flying)drawBubble(flying.x,flying.y,R-1,flying.color);
+  // NEXT
+  ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="bold 11px sans-serif";ctx.textAlign="center";
+  ctx.fillText("NEXT",312,SY-34);
+  drawBubble(312,SY-4,15,next);
+  ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="10px sans-serif";
+  ctx.fillText("交換可",312,SY+30);
+  ctx.textAlign="left";ctx.fillStyle="rgba(255,255,255,.65)";ctx.font="11px sans-serif";
+  ctx.fillText("Lv."+level,12,SY+8);
+
+  if(message&&now<messageUntil){
+    ctx.save();
+    ctx.font="bold 17px sans-serif";ctx.textAlign="center";
+    var tw=ctx.measureText(message).width+28;
+    ctx.fillStyle="rgba(2,6,23,.82)";
+    ctx.beginPath();ctx.roundRect((W-tw)/2,196,tw,38,12);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.fillText(message,W/2,220);
+    ctx.restore();
+  }
+  if(state==="over"||state==="clear"){
+    ctx.fillStyle="rgba(2,6,23,.62)";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#fff";ctx.textAlign="center";
+    ctx.font="bold 34px sans-serif";
+    ctx.fillText(state==="over"?"ゲームオーバー":"クリア！",W/2,238);
+    ctx.font="bold 19px sans-serif";
+    ctx.fillText("スコア "+score,W/2,274);
+    ctx.font="14px sans-serif";ctx.fillStyle="rgba(255,255,255,.82)";
+    ctx.fillText(state==="over"?"下のリスタートでもう一回":"次のレベルへ進むで…",W/2,302);
+  }
+}
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(0.033,(now-last)/1000);last=now;
+  stepFlying(dt);
+  particles=particles.filter(function(p){
+    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.life>0;
+  });
+  falling=falling.filter(function(f){
+    f.vy+=900*dt;f.y+=f.vy*dt;return f.y<H+40;
+  });
+  if(state==="clear"&&now>=clearAt){level++;makeBoard();say("レベル"+level+" スタート！");}
+  draw(now);
+  requestAnimationFrame(loop);
+}
+function pointerPos(e){
+  var rect=cv.getBoundingClientRect();
+  return {x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};
+}
+function aimAt(p){
+  if(p.y>SY-12)return false;
+  angle=Math.atan2(p.x-SX,-(p.y-(SY-26)));
+  angle=Math.max(-1.25,Math.min(1.25,angle));
+  return true;
+}
+var aiming=false;
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  aiming=aimAt(pointerPos(e));
+});
+cv.addEventListener("pointermove",function(e){
+  var p=pointerPos(e);
+  if(aiming||e.pointerType==="mouse")aimAt(p);
+});
+cv.addEventListener("pointerup",function(e){
+  e.preventDefault();
+  if(aiming&&aimAt(pointerPos(e)))shoot();
+  aiming=false;
+});
+cv.addEventListener("pointercancel",function(){aiming=false;});
+document.getElementById("swap").addEventListener("click",function(){
+  if(state!=="play"||flying)return;
+  var t=current;current=next;next=t;beep(740,0.06,"sine",0.035);
+});
+document.getElementById("sound").addEventListener("click",function(){
+  soundOn=!soundOn;this.textContent=soundOn?"音 ON":"音 OFF";
+  if(soundOn)beep(880,0.08,"sine",0.04);
+});
+document.getElementById("restart").addEventListener("click",function(){
+  level=1;score=0;makeBoard();say("スタート！ 約束を守って天井を押し上げよ");
+});
+makeBoard();
+say("約束を守ると天井が上がるで",2200);
+requestAnimationFrame(loop);
+})();
+</script>
+
+<footer>ドラッグで狙って、離すと発射。ベストスコアはこのブラウザに保存されます。</footer>
+</main>
+</body>
+</html>
